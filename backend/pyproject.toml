@@ -1,0 +1,29 @@
+[project]
+name = "argus-backend"
+version = "0.1.0"
+description = "Argus backend: CV pipeline, LightGBM meta-model and review API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi[standard]>=0.165.1",
+    "pydantic-settings>=2.16.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+# ── Tooling ──────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F = pycodestyle + pyflakes, I = import sorting, B = bugbear (likely bugs),
+# UP = modern-syntax upgrades, SIM = simplifications.
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
