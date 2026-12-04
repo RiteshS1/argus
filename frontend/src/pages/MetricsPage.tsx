@@ -1,15 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { NavLink, useParams } from 'react-router'
 
 import { ConfusionMatrix } from '../components/ConfusionMatrix'
 import { PRCurve } from '../components/PRCurve'
+import { Term } from '../components/ui/Tip'
+import { useI18n } from '../i18n'
 import { api } from '../lib/api'
-import { PROFILES, pct } from '../lib/labels'
+import { pct } from '../lib/labels'
 import { bestThreshold, confusionAt, prCurve, rates } from '../lib/metrics'
 import type { ModelVersion, Profile } from '../lib/types'
 
 type Source = 'seed' | 'reviewed'
+const PROFILE_KEYS: Profile[] = ['portrait', 'inspection']
 
 /**
  * Metrics lab: explore the trade-off between false alerts and missed issues.
@@ -18,6 +21,7 @@ type Source = 'seed' | 'reviewed'
  * which re-flags every unreviewed image.
  */
 export function MetricsPage() {
+  const { t } = useI18n()
   const profile = (useParams().profile ?? 'portrait') as Profile
   const queryClient = useQueryClient()
   const { data } = useQuery({ queryKey: ['metrics', profile], queryFn: () => api.metrics(profile) })
@@ -54,48 +58,47 @@ export function MetricsPage() {
   })
   const retrain = useMutation({ mutationFn: () => api.retrain(profile), onSuccess: refresh })
 
+  const m = t.metrics
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-8">
+    <div className="space-y-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold">Metrics lab</h1>
-          <p className="mt-1 max-w-xl text-mist">
-            Every threshold trades false alerts against missed issues. Set how costly a miss is, and
-            Argus suggests the threshold with the lowest total cost.
-          </p>
+          <h1 className="font-display display-wide text-[clamp(2.2rem,4vw,3.6rem)] leading-[0.95]">{m.title}</h1>
+          <p className="mt-3 max-w-xl text-paper/75">{m.body}</p>
         </div>
-        <nav className="flex gap-1" aria-label="Profile">
-          {(Object.keys(PROFILES) as Profile[]).map((p) => (
+        <nav className="flex border border-paper/60" aria-label="Profile">
+          {PROFILE_KEYS.map((p) => (
             <NavLink
               key={p}
-              to={`/metrics/${p}`}
+              to={`/app/metrics/${p}`}
               className={({ isActive }) =>
-                `rounded px-3 py-1.5 text-sm ${isActive ? 'bg-panel text-paper' : 'text-mist hover:text-paper'}`
+                `px-4 py-1.5 text-sm transition-colors ${isActive ? 'bg-amber text-ink' : 'text-paper hover:text-amber'}`
               }
             >
-              {PROFILES[p].name}
+              {t.profiles[p].name}
             </NavLink>
           ))}
         </nav>
       </header>
 
       <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
-        <legend className="mb-2 text-sm text-mist">Evaluate on</legend>
+        <legend className="mb-2 font-mono text-xs text-mist">{m.evaluateOn}</legend>
         <Radio checked={source === 'seed'} onChange={() => setSource('seed')}>
-          Cross-validation on seed data ({data?.seed.length ?? 0})
+          {m.seed(data?.seed.length ?? 0)}
         </Radio>
         <Radio checked={source === 'reviewed'} onChange={() => setSource('reviewed')}>
-          Your reviews ({data?.reviewed.length ?? 0})
+          {m.reviewed(data?.reviewed.length ?? 0)}
         </Radio>
       </fieldset>
 
       {points.length === 0 ? (
-        <p className="text-mist">No reviewed images yet. Review a batch, then come back here.</p>
+        <p className="text-mist">{m.empty}</p>
       ) : (
-        <div className="grid gap-10 lg:grid-cols-2">
-          <section className="space-y-6" aria-label="Threshold controls">
+        <div className="grid gap-12 2xl:grid-cols-2">
+          <section className="space-y-7" aria-label="Threshold controls">
             <Slider
-              label="Flag images scoring at least"
+              label={<Term tip={m.tips.threshold}>{m.thresholdLabel}</Term>}
+              name={m.thresholdLabel}
               value={threshold}
               display={pct(threshold)}
               onChange={setThreshold}
@@ -104,47 +107,47 @@ export function MetricsPage() {
               step={0.01}
             />
             <Slider
-              label="A missed issue costs as much as"
+              label={<Term tip={m.tips.cost}>{m.costLabel}</Term>}
+              name={m.costLabel}
               value={missCost}
-              display={`${missCost} false alert${missCost === 1 ? '' : 's'}`}
+              display={m.costValue(missCost)}
               onChange={setMissCost}
               min={1}
               max={20}
               step={1}
             />
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-rule p-4">
+            <div className="flex flex-wrap items-center gap-3 border border-paper/60 p-4">
               <p className="mr-auto">
-                Lowest-cost threshold: <span className="font-mono text-scan">{pct(recommended)}</span>
+                {m.suggestion} <span className="font-mono text-amber">{pct(recommended)}</span>
               </p>
-              <button
-                type="button"
-                onClick={() => setThreshold(Number(recommended.toFixed(2)))}
-                className="rounded-md border border-rule px-3 py-1.5 hover:border-scan"
-              >
-                Use suggestion
+              <button type="button" onClick={() => setThreshold(Number(recommended.toFixed(2)))} className="btn-ghost !px-3 !py-1.5 text-sm">
+                {m.useSuggestion}
               </button>
               <button
                 type="button"
                 disabled={apply.isPending || threshold === data?.threshold}
                 onClick={() => apply.mutate()}
-                className="rounded-md bg-scan px-3 py-1.5 font-medium text-ink disabled:opacity-40"
+                className="btn-primary !px-3 !py-1.5 text-sm"
               >
-                {apply.isPending ? 'Applying…' : 'Apply threshold'}
+                {apply.isPending ? m.applying : m.apply}
               </button>
             </div>
-            {apply.isSuccess && (
-              <p className="text-sm text-mist">Applied. Unreviewed images were re-flagged.</p>
-            )}
+            {apply.isSuccess && <p className="text-sm text-mist">{m.applied}</p>}
 
-            <dl className="grid grid-cols-3 gap-4">
-              <Stat label="Precision" value={pct(r.precision)} />
-              <Stat label="Recall" value={pct(r.recall)} />
-              <Stat label="F1 score" value={pct(r.f1)} />
+            <dl className="grid grid-cols-3 border-y border-rule">
+              <Stat label={<Term tip={m.tips.precision}>{m.precision}</Term>} value={pct(r.precision)} />
+              <Stat label={<Term tip={m.tips.recall}>{m.recall}</Term>} value={pct(r.recall)} />
+              <Stat label={<Term tip={m.tips.f1}>{m.f1}</Term>} value={pct(r.f1)} />
             </dl>
             <ConfusionMatrix c={confusion} />
           </section>
 
-          <section aria-label="Precision-recall curve" className="flex items-start justify-center lg:pt-10">
+          <section aria-label={m.curve} className="space-y-3">
+            <h2 className="font-mono text-xs font-normal text-mist">
+              <Term tip={m.tips.curve} side="bottom">
+                {m.curve}
+              </Term>
+            </h2>
             <PRCurve curve={curve} current={{ precision: r.precision ?? 1, recall: r.recall ?? 0 }} />
           </section>
         </div>
@@ -166,25 +169,20 @@ function Versions({
   busy: boolean
   error: Error | null
 }) {
+  const { t } = useI18n()
+  const m = t.metrics
+  const [version, rows, human, lgbm, base, thr] = m.cols
   return (
-    <section aria-labelledby="versions-heading" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section aria-labelledby="versions-heading" className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="versions-heading" className="text-xl font-medium">
-            Model versions
+          <h2 id="versions-heading" className="font-display display-wide text-2xl">
+            {m.versions}
           </h2>
-          <p className="text-sm text-mist">
-            Retraining adds your review decisions (weighted 3×) to the seed data. AUC and AP are from
-            5-fold cross-validation; higher is better.
-          </p>
+          <p className="mt-1 max-w-2xl text-sm text-paper/70">{m.versionsBody}</p>
         </div>
-        <button
-          type="button"
-          onClick={onRetrain}
-          disabled={busy}
-          className="rounded-md bg-scan px-4 py-2 font-medium text-ink disabled:opacity-40"
-        >
-          {busy ? 'Retraining…' : 'Retrain with my reviews'}
+        <button type="button" onClick={onRetrain} disabled={busy} className="btn-primary">
+          {busy ? m.retraining : m.retrain}
         </button>
       </div>
       {error && (
@@ -192,33 +190,35 @@ function Versions({
           {error.message}
         </p>
       )}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto border-t border-paper/70">
         <table className="w-full text-left text-sm">
-          <thead className="text-mist">
+          <thead className="font-mono text-xs text-mist">
             <tr className="border-b border-rule">
-              <th className="py-2 pr-4 font-normal">Version</th>
-              <th className="py-2 pr-4 font-normal">Training rows</th>
-              <th className="py-2 pr-4 font-normal">From reviews</th>
-              <th className="py-2 pr-4 font-normal">LightGBM AUC / AP</th>
-              <th className="py-2 pr-4 font-normal">Baseline AUC / AP</th>
-              <th className="py-2 font-normal">Threshold</th>
+              <th className="py-3 pr-4 font-normal">{version}</th>
+              <th className="py-3 pr-4 font-normal">{rows}</th>
+              <th className="py-3 pr-4 font-normal">{human}</th>
+              <th className="py-3 pr-4 font-normal">
+                <Term tip={<>{m.tips.auc} {m.tips.ap}</>}>{lgbm}</Term>
+              </th>
+              <th className="py-3 pr-4 font-normal">{base}</th>
+              <th className="py-3 font-normal">{thr}</th>
             </tr>
           </thead>
           <tbody className="font-mono">
             {versions.map((v) => (
-              <tr key={v.id} className="border-b border-rule">
-                <td className="py-2 pr-4 font-sans">
-                  v{v.version} {v.is_active && <span className="text-scan">(active)</span>}
+              <tr key={v.id} className={`border-b border-rule transition-colors hover:bg-coal ${v.is_active ? 'text-paper' : 'text-paper/70'}`}>
+                <td className="py-3 pr-4">
+                  v{v.version} {v.is_active && <span className="ml-1 bg-amber px-1.5 text-xs text-ink">{m.active}</span>}
                 </td>
-                <td className="py-2 pr-4">{v.n_train}</td>
-                <td className="py-2 pr-4">{v.n_human}</td>
-                <td className="py-2 pr-4">
+                <td className="py-3 pr-4">{v.n_train}</td>
+                <td className="py-3 pr-4">{v.n_human}</td>
+                <td className="py-3 pr-4">
                   {v.metrics.lightgbm.roc_auc.toFixed(3)} / {v.metrics.lightgbm.avg_precision.toFixed(3)}
                 </td>
-                <td className="py-2 pr-4 text-mist">
+                <td className="py-3 pr-4 text-mist">
                   {v.metrics.baseline.roc_auc.toFixed(3)} / {v.metrics.baseline.avg_precision.toFixed(3)}
                 </td>
-                <td className="py-2">{pct(v.threshold)}</td>
+                <td className="py-3">{pct(v.threshold)}</td>
               </tr>
             ))}
           </tbody>
@@ -229,7 +229,9 @@ function Versions({
 }
 
 function Slider(props: {
-  label: string
+  label: ReactNode
+  /** Plain-text name for screen readers (the visible label holds a tooltip). */
+  name: string
   value: number
   display: string
   onChange: (v: number) => void
@@ -237,38 +239,40 @@ function Slider(props: {
   max: number
   step: number
 }) {
-  const { label, value, display, onChange, ...range } = props
+  const { label, name, value, display, onChange, ...range } = props
   return (
-    <label className="block">
-      <span className="flex justify-between">
+    <div>
+      <div className="flex justify-between gap-4">
         <span>{label}</span>
-        <span className="font-mono text-scan">{display}</span>
-      </span>
+        <span className="font-mono text-amber">{display}</span>
+      </div>
       <input
         type="range"
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2 w-full accent-scan"
+        aria-label={name}
+        aria-valuetext={display}
+        className="mt-3 w-full accent-amber"
         {...range}
       />
-    </label>
+    </div>
   )
 }
 
-function Radio({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: React.ReactNode }) {
+function Radio({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2">
-      <input type="radio" checked={checked} onChange={onChange} className="accent-scan" />
+    <label className="flex cursor-pointer items-center gap-2 transition-colors hover:text-amber">
+      <input type="radio" checked={checked} onChange={onChange} className="accent-amber" />
       {children}
     </label>
   )
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: ReactNode; value: string }) {
   return (
-    <div>
+    <div className="border-r border-rule py-4 pl-4 first:pl-0 last:border-r-0">
       <dt className="text-sm text-mist">{label}</dt>
-      <dd className="font-mono text-2xl">{value}</dd>
+      <dd className="mt-1 font-display display-wide text-3xl">{value}</dd>
     </div>
   )
 }

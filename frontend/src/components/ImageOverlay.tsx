@@ -2,7 +2,7 @@ import { urls } from '../lib/api'
 import type { Box, ImageDetail } from '../lib/types'
 
 const BOX_COLORS: Record<Box['kind'], string> = {
-  face: 'var(--color-scan)',
+  face: 'var(--color-amber)',
   text: 'var(--color-audit)',
   crack: 'var(--color-flag)',
 }
@@ -16,7 +16,7 @@ const BOX_COLORS: Record<Box['kind'], string> = {
  */
 export function ImageOverlay({ image, showHeatmap }: { image: ImageDetail; showHeatmap: boolean }) {
   return (
-    <div className="relative mx-auto w-full max-w-[min(100%,70svh)] overflow-hidden rounded-lg border border-rule">
+    <div className="relative w-full overflow-hidden border border-rule">
       <img src={urls.imageFile(image.id)} alt={image.filename} className="block h-auto w-full" />
       {image.has_heatmap && (
         <img

@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import type { CurvePoint } from '../lib/metrics'
 
 const SIZE = 280
@@ -15,11 +16,12 @@ const sy = (precision: number) => PAD / 2 + (1 - precision) * span
  * images too (lower precision): that's the trade-off.
  */
 export function PRCurve({ curve, current }: { curve: CurvePoint[]; current: { precision: number; recall: number } }) {
+  const { t } = useI18n()
   const path = curve.map((p, i) => `${i ? 'L' : 'M'}${sx(p.recall)},${sy(p.precision)}`).join(' ')
   const ticks = [0, 0.25, 0.5, 0.75, 1]
 
   return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full max-w-sm" role="img" aria-label="Precision-recall curve">
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full max-w-md" role="img" aria-label={t.metrics.curve}>
       {ticks.map((t) => (
         <g key={t} className="text-[10px]" fill="var(--color-mist)">
           <line x1={sx(t)} x2={sx(t)} y1={sy(0)} y2={sy(1)} stroke="var(--color-rule)" />
@@ -33,7 +35,7 @@ export function PRCurve({ curve, current }: { curve: CurvePoint[]; current: { pr
         </g>
       ))}
       <text x={sx(0.5)} y={SIZE - 2} textAnchor="middle" className="text-[11px]" fill="var(--color-mist)">
-        Recall (issues caught)
+        {t.metrics.curveX}
       </text>
       <text
         transform={`translate(12 ${sy(0.5)}) rotate(-90)`}
@@ -41,10 +43,10 @@ export function PRCurve({ curve, current }: { curve: CurvePoint[]; current: { pr
         className="text-[11px]"
         fill="var(--color-mist)"
       >
-        Precision (flags that were right)
+        {t.metrics.curveY}
       </text>
-      <path d={path} fill="none" stroke="var(--color-scan)" strokeWidth={2} />
-      <circle cx={sx(current.recall)} cy={sy(current.precision)} r={6} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth={2} />
+      <path d={path} fill="none" stroke="var(--color-amber)" strokeWidth={2} />
+      <circle cx={sx(current.recall)} cy={sy(current.precision)} r={6} fill="var(--color-flag)" stroke="var(--color-paper)" strokeWidth={2} />
     </svg>
   )
 }

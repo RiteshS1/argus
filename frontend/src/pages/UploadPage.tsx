@@ -1,57 +1,49 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { motion } from 'motion/react'
 import { useId, useState, type DragEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 
+import { Eye } from '../components/ui/Eye'
+import { Tip } from '../components/ui/Tip'
+import { useI18n } from '../i18n'
 import { api } from '../lib/api'
-import { PROFILES } from '../lib/labels'
 import type { Batch, Profile } from '../lib/types'
 
 const MAX_FILES = 100
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/bmp'
+const PROFILE_KEYS: Profile[] = ['portrait', 'inspection']
 
-/** Home: pick a profile, drop images (or use a demo batch), see recent batches. */
+/** Studio home: pick a profile, drop photos (or run a demo batch), see recent batches. */
 export function UploadPage() {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [profile, setProfile] = useState<Profile>('portrait')
   const [files, setFiles] = useState<File[]>([])
 
-  const goToScan = (batch: Batch) => navigate(`/batches/${batch.id}/scan`)
+  const goToScan = (batch: Batch) => navigate(`/app/batches/${batch.id}/scan`)
   const upload = useMutation({ mutationFn: () => api.upload(profile, files), onSuccess: goToScan })
   const demo = useMutation({ mutationFn: () => api.demo(profile), onSuccess: goToScan })
   const error = upload.error ?? demo.error
   const busy = upload.isPending || demo.isPending
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[1fr_22rem]">
+    <div className="grid gap-12 xl:grid-cols-[1fr_20rem]">
       <section>
-        <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">
-          Find the photos that need a second look.
-        </h1>
-        <p className="mt-4 max-w-xl text-mist">
-          Argus scores every image in a batch, flags the ones likely to have a problem, and learns
-          from your review decisions.
-        </p>
+        <h1 className="font-display display-wide text-[clamp(2.2rem,4vw,3.6rem)] leading-[0.95]">{t.upload.title}</h1>
+        <p className="mt-3 max-w-xl text-paper/75">{t.upload.body}</p>
 
         <ProfilePicker value={profile} onChange={setProfile} />
         <DropZone files={files} onFiles={setFiles} />
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={files.length === 0 || busy}
-            onClick={() => upload.mutate()}
-            className="rounded-md bg-scan px-5 py-2.5 font-medium text-ink transition-opacity disabled:opacity-40"
-          >
-            {upload.isPending ? 'Uploading…' : files.length ? `Scan ${files.length} images` : 'Scan images'}
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <button type="button" disabled={files.length === 0 || busy} onClick={() => upload.mutate()} className="btn-primary">
+            {upload.isPending ? t.upload.uploading : t.upload.scan(files.length)}
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => demo.mutate()}
-            className="rounded-md border border-rule px-5 py-2.5 text-paper hover:border-scan disabled:opacity-40"
-          >
-            {demo.isPending ? 'Starting…' : `Try the ${PROFILES[profile].name.toLowerCase()} demo`}
-          </button>
+          <Tip label={t.upload.demoTip}>
+            <button type="button" disabled={busy} onClick={() => demo.mutate()} className="btn-ghost">
+              {demo.isPending ? t.upload.starting : t.upload.demo(t.profiles[profile].name)}
+            </button>
+          </Tip>
         </div>
         {error && (
           <p role="alert" className="mt-4 text-flag">
@@ -66,36 +58,42 @@ export function UploadPage() {
 }
 
 function ProfilePicker({ value, onChange }: { value: Profile; onChange: (p: Profile) => void }) {
+  const { t } = useI18n()
   return (
-    <fieldset className="mt-8">
-      <legend className="mb-3 text-sm text-mist">What are you checking?</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {(Object.keys(PROFILES) as Profile[]).map((p) => (
-          <label
-            key={p}
-            className={`cursor-pointer rounded-lg border p-4 transition-colors ${
-              value === p ? 'border-scan bg-panel' : 'border-rule hover:border-mist'
-            }`}
-          >
-            <input
-              type="radio"
-              name="profile"
-              value={p}
-              checked={value === p}
-              onChange={() => onChange(p)}
-              className="sr-only"
-            />
-            <span className="font-display text-lg font-medium">{PROFILES[p].name}</span>
-            <span className="mt-1 block text-sm text-mist">{PROFILES[p].example}</span>
-            <span className="mt-3 block text-sm">Checks: {PROFILES[p].checks}</span>
-          </label>
-        ))}
+    <fieldset className="mt-10">
+      <legend className="mb-3 font-mono text-xs text-mist">{t.upload.profileLegend}</legend>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {PROFILE_KEYS.map((p) => {
+          const selected = value === p
+          return (
+            <label
+              key={p}
+              className={`group relative cursor-pointer border p-5 transition-[transform,box-shadow,border-color] duration-200 ${
+                selected
+                  ? '-translate-x-1 -translate-y-1 border-paper shadow-[6px_6px_0_var(--color-amber)]'
+                  : 'border-rule hover:border-paper/60'
+              }`}
+            >
+              <input type="radio" name="profile" value={p} checked={selected} onChange={() => onChange(p)} className="sr-only" />
+              <span className="flex items-start justify-between gap-3">
+                <span className="font-display display-wide text-2xl">{t.profiles[p].name}</span>
+                <Eye state={selected ? 'looking' : 'closed'} size={26} />
+              </span>
+              <span className="mt-1 block text-sm text-mist">{t.profiles[p].example}</span>
+              <span className="mt-4 block text-sm text-paper/80">
+                <span className="font-mono text-xs text-amber">{t.upload.checksLabel} </span>
+                {t.profiles[p].checks}
+              </span>
+            </label>
+          )
+        })}
       </div>
     </fieldset>
   )
 }
 
 function DropZone({ files, onFiles }: { files: File[]; onFiles: (f: File[]) => void }) {
+  const { t } = useI18n()
   const inputId = useId()
   const [hover, setHover] = useState(false)
   const accept = (list: FileList | null) =>
@@ -108,46 +106,41 @@ function DropZone({ files, onFiles }: { files: File[]; onFiles: (f: File[]) => v
   }
 
   return (
-    <div
+    <motion.div
       onDragOver={(e) => {
         e.preventDefault()
         setHover(true)
       }}
       onDragLeave={() => setHover(false)}
       onDrop={onDrop}
-      className={`mt-6 rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
-        hover ? 'border-scan bg-panel' : 'border-rule'
+      animate={{ scale: hover ? 1.01 : 1 }}
+      className={`mt-6 flex min-h-40 flex-col items-center justify-center gap-3 border-2 border-dashed p-8 text-center transition-colors ${
+        hover ? 'border-amber bg-amber/5' : 'border-rule'
       }`}
     >
-      <input
-        id={inputId}
-        type="file"
-        multiple
-        accept={ACCEPT}
-        className="sr-only"
-        onChange={(e) => accept(e.target.files)}
-      />
+      <Eye state={hover || files.length ? 'looking' : 'closed'} size={40} />
+      <input id={inputId} type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => accept(e.target.files)} />
       {files.length === 0 ? (
-        <p className="text-mist">
-          Drop up to {MAX_FILES} images here, or{' '}
-          <label htmlFor={inputId} className="cursor-pointer text-scan underline underline-offset-4">
-            choose files
+        <p className="text-paper/75">
+          {t.upload.drop(MAX_FILES)}{' '}
+          <label htmlFor={inputId} className="cursor-pointer text-amber underline underline-offset-4 hover:text-paper">
+            {t.upload.choose}
           </label>
-          .
         </p>
       ) : (
         <p>
-          <span className="font-mono">{files.length}</span> images ready.{' '}
-          <button type="button" onClick={() => onFiles([])} className="text-mist underline underline-offset-4">
-            Clear
+          <span className="font-mono text-amber">{t.upload.ready(files.length)}</span>{' '}
+          <button type="button" onClick={() => onFiles([])} className="ml-2 text-mist underline underline-offset-4 hover:text-paper">
+            {t.upload.clear}
           </button>
         </p>
       )}
-    </div>
+    </motion.div>
   )
 }
 
 function RecentBatches() {
+  const { t } = useI18n()
   const { data: batches, isLoading } = useQuery({
     queryKey: ['batches'],
     queryFn: api.batches,
@@ -156,42 +149,32 @@ function RecentBatches() {
 
   return (
     <aside aria-labelledby="recent-heading">
-      <h2 id="recent-heading" className="text-lg font-medium">
-        Recent batches
+      <h2 id="recent-heading" className="font-mono text-xs font-normal text-mist">
+        {t.upload.recent}
       </h2>
-      {isLoading && <p className="mt-3 text-mist">Loading…</p>}
-      {batches?.length === 0 && (
-        <p className="mt-3 text-mist">No batches yet. Start with a demo batch to see a scan.</p>
-      )}
-      <ul className="mt-3 divide-y divide-rule border-y border-rule">
+      {isLoading && <p className="mt-3 text-mist">{t.common.loading}</p>}
+      {batches?.length === 0 && <p className="mt-3 text-sm text-mist">{t.upload.none}</p>}
+      <ul className="mt-3 border-t border-rule">
         {batches?.map((b) => (
-          <li key={b.id} className="py-3">
+          <li key={b.id} className="group border-b border-rule py-4 transition-colors hover:bg-coal/60">
             <div className="flex items-baseline justify-between gap-2">
               <span className="truncate">{b.name}</span>
-              <span className="shrink-0 text-sm text-mist">{PROFILES[b.profile].name}</span>
+              <span className="shrink-0 font-mono text-xs text-mist">{t.profiles[b.profile].name}</span>
             </div>
-            <p className="mt-1 text-sm text-mist">
-              {b.status === 'done' ? (
-                <>
-                  <span className="font-mono text-flag">{b.flagged}</span> flagged of{' '}
-                  <span className="font-mono">{b.total}</span>, {b.reviewed} reviewed
-                </>
-              ) : (
-                <>
-                  {b.status === 'failed' ? 'Failed' : 'Scanning'}{' '}
-                  <span className="font-mono">
-                    {b.processed}/{b.total}
-                  </span>
-                </>
-              )}
+            <p className="mt-1 font-mono text-xs text-mist">
+              {b.status === 'done'
+                ? t.upload.flaggedOf(b.flagged, b.total, b.reviewed)
+                : b.status === 'failed'
+                  ? t.upload.failed
+                  : t.upload.scanning(b.processed, b.total)}
             </p>
             <div className="mt-2 flex gap-4 text-sm">
-              <Link to={`/batches/${b.id}/scan`} className="text-scan hover:underline">
-                Scan view
+              <Link to={`/app/batches/${b.id}/scan`} className="text-amber hover:underline">
+                {t.upload.scanView}
               </Link>
               {b.status === 'done' && (
-                <Link to={`/batches/${b.id}/review`} className="text-scan hover:underline">
-                  Review queue
+                <Link to={`/app/batches/${b.id}/review`} className="text-amber hover:underline">
+                  {t.upload.reviewQueue}
                 </Link>
               )}
             </div>

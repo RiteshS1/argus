@@ -1,19 +1,31 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 
-import { Layout } from './components/Layout'
-import { LazyScanPage } from './pages/LazyScanPage'
+import { StudioShell } from './components/studio/StudioShell'
+import { LandingPage } from './pages/landing/LandingPage'
+import { LegacyRedirect } from './pages/LegacyRedirect'
 import { MetricsPage } from './pages/MetricsPage'
 import { ReviewPage } from './pages/ReviewPage'
+import { ScanPage } from './pages/ScanPage'
 import { UploadPage } from './pages/UploadPage'
 
+/**
+ * "/" is the story; "/app/…" is the studio. Each studio route names the
+ * field notes its sidebar should show (`handle.notes`, read in StudioShell).
+ */
 export const router = createBrowserRouter([
+  { path: '/', element: <LandingPage /> },
   {
-    element: <Layout />,
+    path: '/app',
+    element: <StudioShell />,
     children: [
-      { path: '/', element: <UploadPage /> },
-      { path: '/batches/:batchId/scan', element: <LazyScanPage /> },
-      { path: '/batches/:batchId/review', element: <ReviewPage /> },
-      { path: '/metrics/:profile', element: <MetricsPage /> },
+      { index: true, element: <UploadPage />, handle: { notes: 'upload' } },
+      { path: 'batches/:batchId/scan', element: <ScanPage />, handle: { notes: 'scan' } },
+      { path: 'batches/:batchId/review', element: <ReviewPage />, handle: { notes: 'review' } },
+      { path: 'metrics/:profile', element: <MetricsPage />, handle: { notes: 'metrics' } },
     ],
   },
+  { path: '/batches/:batchId/scan', element: <LegacyRedirect to={(p) => `/app/batches/${p.batchId}/scan`} /> },
+  { path: '/batches/:batchId/review', element: <LegacyRedirect to={(p) => `/app/batches/${p.batchId}/review`} /> },
+  { path: '/metrics/:profile', element: <LegacyRedirect to={(p) => `/app/metrics/${p.profile}`} /> },
+  { path: '*', element: <Navigate to="/" replace /> },
 ])

@@ -1,11 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 import { Link, useParams } from 'react-router'
 
 import { ImageOverlay } from '../components/ImageOverlay'
 import { ShapBars } from '../components/ShapBars'
+import { Term } from '../components/ui/Tip'
+import { Viewfinder } from '../components/ui/Viewfinder'
+import { useI18n } from '../i18n'
 import { api, urls } from '../lib/api'
-import { DECISION_LABELS, pct } from '../lib/labels'
+import { pct, reasonLabel } from '../lib/labels'
 import type { Decision, ImageDetail, ImageSummary } from '../lib/types'
 
 /** The two verdicts that make sense depend on whether the model flagged the image. */
@@ -27,6 +31,7 @@ function choicesFor(image: ImageSummary): { decision: Decision; key: string }[] 
  * After a decision the queue jumps to the next unreviewed image.
  */
 export function ReviewPage() {
+  const { t } = useI18n()
   const batchId = Number(useParams().batchId)
   const queryClient = useQueryClient()
   const [index, setIndex] = useState(0)
@@ -77,13 +82,13 @@ export function ReviewPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [current, decide, queue.length])
 
-  if (isLoading) return <p className="p-8 text-mist">Loading review queue…</p>
+  if (isLoading) return <p className="font-mono text-sm text-mist">{t.review.loading}</p>
   if (queue.length === 0)
     return (
-      <p className="p-8 text-mist">
-        Nothing to review in this batch.{' '}
-        <Link to="/" className="text-scan underline">
-          Back to batches
+      <p className="text-mist">
+        {t.review.empty}{' '}
+        <Link to="/app" className="text-amber underline">
+          {t.review.back}
         </Link>
       </p>
     )
@@ -91,41 +96,41 @@ export function ReviewPage() {
   const reviewed = queue.filter((im) => im.decision).length
 
   return (
-    <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-[9rem_1fr_22rem]">
-      <QueueStrip queue={queue} index={index} onSelect={setIndex} />
-
-      <section aria-label="Image under review" className="min-w-0">
-        {detail ? (
-          <ImageOverlay image={detail} showHeatmap={showHeatmap} />
-        ) : (
-          <div className="aspect-square animate-pulse rounded-lg bg-panel" />
-        )}
-        <p className="mt-3 text-center text-sm text-mist">
-          <kbd className="font-mono">J</kbd>/<kbd className="font-mono">K</kbd> next/previous
-          {detail?.has_heatmap && (
-            <>
-              , <kbd className="font-mono">H</kbd> heatmap {showHeatmap ? 'on' : 'off'}
-            </>
+    <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <section aria-label={t.review.queue} className="min-w-0 space-y-6">
+        <div className="flex items-center justify-between gap-4 font-mono text-xs text-mist">
+          <span>{t.review.progress(reviewed, queue.length)}</span>
+          <span>
+            {t.review.keys}
+            {detail?.has_heatmap && <> / {t.review.heatmap(showHeatmap)}</>}
+          </span>
+        </div>
+        <div className="h-1 bg-rule" aria-hidden="true">
+          <motion.div className="h-full bg-amber" animate={{ width: `${(reviewed / queue.length) * 100}%` }} />
+        </div>
+        <Viewfinder tone={current?.flagged ? 'flag' : 'paper'} className="mx-auto w-full max-w-[min(100%,62svh)]">
+          {detail ? (
+            <ImageOverlay image={detail} showHeatmap={showHeatmap} />
+          ) : (
+            <div className="aspect-square animate-pulse bg-coal" />
           )}
-        </p>
+        </Viewfinder>
+        <QueueStrip queue={queue} index={index} onSelect={setIndex} />
       </section>
 
-      <aside className="space-y-6">
-        <p className="text-sm text-mist">
-          <span className="font-mono text-paper">{reviewed}</span> of{' '}
-          <span className="font-mono">{queue.length}</span> reviewed
-        </p>
+      <aside className="space-y-7">
         {current && detail && <Verdict image={current} detail={detail} onDecide={decide} busy={review.isPending} />}
         {reviewed === queue.length && batch && (
-          <div className="rounded-lg border border-pass/40 p-4">
-            <p>Queue complete. Your decisions are now training data.</p>
-            <Link
-              to={`/metrics/${batch.profile}`}
-              className="mt-3 inline-block text-scan underline underline-offset-4"
-            >
-              Retrain and compare in the metrics lab
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="border border-pass p-5 shadow-[5px_5px_0_var(--color-pass)]"
+          >
+            <p>{t.review.complete}</p>
+            <Link to={`/app/metrics/${batch.profile}`} className="btn-primary mt-4">
+              {t.review.toMetrics}
             </Link>
-          </div>
+          </motion.div>
         )}
       </aside>
     </div>
@@ -141,26 +146,29 @@ function QueueStrip({
   index: number
   onSelect: (i: number) => void
 }) {
+  const { t } = useI18n()
   return (
-    <nav aria-label="Review queue" className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-y-auto lg:max-h-[calc(100svh-8rem)]">
+    <nav aria-label={t.review.queue} className="flex gap-2 overflow-x-auto pb-2">
       {queue.map((im, i) => (
         <button
           key={im.id}
           type="button"
           onClick={() => onSelect(i)}
           aria-current={i === index}
-          className={`relative w-20 shrink-0 overflow-hidden rounded border-2 lg:w-full ${
-            i === index ? 'border-scan' : 'border-transparent'
+          className={`relative w-16 shrink-0 border-2 transition-[transform,border-color] duration-200 hover:-translate-y-1 ${
+            i === index ? 'border-amber' : im.flagged ? 'border-flag/50' : 'border-rule'
           }`}
         >
-          <img src={urls.imageFile(im.id)} alt={`Image ${im.position + 1}`} className="aspect-square w-full object-cover" />
+          <img
+            src={urls.imageFile(im.id)}
+            alt={`#${im.position + 1}`}
+            className={`aspect-square w-full object-cover ${im.decision ? 'opacity-40' : ''}`}
+          />
           <span
             aria-hidden="true"
-            className={`absolute right-1 top-1 size-2.5 rounded-full ${
-              im.decision ? 'bg-paper' : im.flagged ? 'bg-flag' : 'bg-audit'
-            }`}
+            className={`absolute right-0.5 top-0.5 size-2 ${im.decision ? 'bg-paper' : im.flagged ? 'bg-flag' : 'bg-audit'}`}
           />
-          {im.decision && <span className="sr-only">Reviewed</span>}
+          {im.decision && <span className="sr-only">{t.review.reviewed}</span>}
         </button>
       ))}
     </nav>
@@ -178,18 +186,16 @@ function Verdict({
   onDecide: (d: Decision) => void
   busy: boolean
 }) {
+  const { t } = useI18n()
   const score = image.meta_score ?? 0
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold">
-          {image.flagged ? 'Flagged for review' : 'Audit sample'}
-        </h1>
-        <p className="mt-1 text-sm text-mist">
-          {image.flagged
-            ? 'The model thinks this image has a problem. Is it right?'
-            : 'Not flagged, but picked at random to check what the model misses.'}
+        <p className={`inline-block px-2 py-0.5 font-mono text-xs text-ink ${image.flagged ? 'bg-flag' : 'bg-audit'}`}>
+          #{image.position + 1}
         </p>
+        <h1 className="mt-3 font-display display-wide text-2xl">{image.flagged ? t.review.flaggedTitle : t.review.auditTitle}</h1>
+        <p className="mt-1 text-sm text-paper/75">{image.flagged ? t.review.flaggedBody : t.review.auditBody}</p>
       </div>
 
       <ScoreBar score={score} threshold={detail.threshold} />
@@ -197,15 +203,17 @@ function Verdict({
       {image.reasons.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {image.reasons.map((r) => (
-            <li key={r} className="rounded border border-flag/50 px-2 py-0.5 text-sm text-flag">
-              {r}
+            <li key={r} className="border border-flag px-2 py-0.5 text-sm text-flag">
+              {reasonLabel(t, r)}
             </li>
           ))}
         </ul>
       )}
 
       <div>
-        <h2 className="mb-3 text-base font-medium">What drove the score</h2>
+        <h2 className="mb-3 text-base">
+          <Term tip={t.review.driversTip}>{t.review.drivers}</Term>
+        </h2>
         <ShapBars items={detail.explanation} />
       </div>
 
@@ -220,16 +228,18 @@ function Verdict({
               disabled={busy}
               onClick={() => onDecide(decision)}
               aria-pressed={chosen}
-              className={`rounded-md border px-3 py-2.5 text-left transition-colors disabled:opacity-50 ${
+              className={`border-2 px-3 py-3 text-left transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 disabled:opacity-50 ${
                 chosen
                   ? positive
-                    ? 'border-flag bg-flag/15'
-                    : 'border-pass bg-pass/15'
-                  : 'border-rule hover:border-mist'
+                    ? 'border-flag bg-flag text-ink'
+                    : 'border-pass bg-pass text-ink'
+                  : positive
+                    ? 'border-paper/60 hover:shadow-[4px_4px_0_var(--color-flag)]'
+                    : 'border-paper/60 hover:shadow-[4px_4px_0_var(--color-pass)]'
               }`}
             >
-              <span className="block">{DECISION_LABELS[decision]}</span>
-              <kbd className="font-mono text-sm text-mist">{key.toUpperCase()}</kbd>
+              <span className="block">{t.decisions[decision]}</span>
+              <kbd className={`font-mono text-sm ${chosen ? 'text-ink/70' : 'text-mist'}`}>{key.toUpperCase()}</kbd>
             </button>
           )
         })}
@@ -240,29 +250,31 @@ function Verdict({
 
 /** Score on a 0–1 track with a tick at the flagging threshold. */
 function ScoreBar({ score, threshold }: { score: number; threshold: number }) {
+  const { t } = useI18n()
+  const over = score >= threshold
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <span className="text-sm text-mist">Issue score</span>
-        <span className={`font-mono text-2xl ${score >= threshold ? 'text-flag' : 'text-pass'}`}>
-          {pct(score)}
-        </span>
+        <span className="font-mono text-xs text-mist">{t.review.score}</span>
+        <span className={`font-display display-wide text-4xl ${over ? 'text-flag' : 'text-pass'}`}>{pct(score)}</span>
       </div>
       <div
-        className="relative mt-2 h-2 rounded bg-rule"
+        className="relative mt-2 h-3 border border-paper/50"
         role="meter"
         aria-valuemin={0}
         aria-valuemax={1}
         aria-valuenow={score}
-        aria-label="Issue score"
+        aria-label={t.review.score}
       >
-        <div
-          className={`h-full rounded ${score >= threshold ? 'bg-flag' : 'bg-pass'}`}
-          style={{ width: pct(score, 1) }}
+        <motion.div
+          className={`h-full ${over ? 'bg-flag' : 'bg-pass'}`}
+          initial={{ width: 0 }}
+          animate={{ width: pct(score, 1) }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         />
-        <div className="absolute -top-1 h-4 w-0.5 bg-paper" style={{ left: pct(threshold, 1) }} />
+        <div className="absolute -bottom-1.5 -top-1.5 w-0.5 bg-paper" style={{ left: pct(threshold, 1) }} />
       </div>
-      <p className="mt-1 text-right text-sm text-mist">threshold {pct(threshold)}</p>
+      <p className="mt-1 text-right font-mono text-xs text-mist">{t.review.threshold(pct(threshold))}</p>
     </div>
   )
 }

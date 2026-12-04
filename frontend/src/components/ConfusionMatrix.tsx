@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import type { Confusion } from '../lib/metrics'
 
 /**
@@ -5,19 +6,21 @@ import type { Confusion } from '../lib/metrics'
  * columns = the truth. The two mistakes get their business names.
  */
 export function ConfusionMatrix({ c }: { c: Confusion }) {
+  const { t } = useI18n()
+  const m = t.metrics.matrix
   const cells = [
-    { label: 'Caught issues', value: c.tp, tone: 'text-pass', hint: 'flagged, really bad' },
-    { label: 'False alerts', value: c.fp, tone: 'text-audit', hint: 'flagged, actually fine' },
-    { label: 'Missed issues', value: c.fn, tone: 'text-flag', hint: 'not flagged, really bad' },
-    { label: 'Correctly passed', value: c.tn, tone: 'text-pass', hint: 'not flagged, fine' },
+    { text: m.tp, value: c.tp, tone: 'text-pass' },
+    { text: m.fp, value: c.fp, tone: 'text-audit' },
+    { text: m.fn, value: c.fn, tone: 'text-flag' },
+    { text: m.tn, value: c.tn, tone: 'text-pass' },
   ]
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-rule bg-rule">
-      {cells.map((cell) => (
-        <div key={cell.label} className="bg-ink p-4">
-          <p className={`font-mono text-3xl ${cell.tone}`}>{cell.value}</p>
-          <p className="mt-1">{cell.label}</p>
-          <p className="text-sm text-mist">{cell.hint}</p>
+    <div className="grid grid-cols-2 gap-px border border-rule bg-rule">
+      {cells.map(({ text: [label, hint], value, tone }) => (
+        <div key={label} className="bg-ink p-4 transition-colors hover:bg-coal">
+          <p className={`font-display display-wide text-4xl ${tone}`}>{value}</p>
+          <p className="mt-1">{label}</p>
+          <p className="text-sm text-mist">{hint}</p>
         </div>
       ))}
     </div>

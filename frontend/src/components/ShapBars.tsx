@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { featureLabel } from '../lib/labels'
 import type { ShapItem } from '../lib/types'
 
@@ -7,6 +8,7 @@ import type { ShapItem } from '../lib/types'
  * pushed it toward *fine*. Lengths are relative to the largest impact.
  */
 export function ShapBars({ items }: { items: ShapItem[] }) {
+  const { t } = useI18n()
   const max = Math.max(...items.map((i) => Math.abs(i.contribution)), 1e-9)
   return (
     <ul className="space-y-2">
@@ -16,20 +18,20 @@ export function ShapBars({ items }: { items: ShapItem[] }) {
         return (
           <li key={item.feature}>
             <div className="flex justify-between text-sm">
-              <span>{featureLabel(item.feature)}</span>
+              <span>{featureLabel(t, item.feature)}</span>
               <span className="font-mono text-mist">
                 {item.value === null ? 'n/a' : formatValue(item.value)}
               </span>
             </div>
-            <div className="relative mt-1 h-1.5 rounded bg-rule" aria-hidden="true">
+            <div className="relative mt-1 h-2 bg-rule" aria-hidden="true">
               <div className="absolute inset-y-0 left-1/2 w-px bg-mist" />
               <div
-                className={`absolute inset-y-0 rounded ${towardIssue ? 'left-1/2 bg-flag' : 'right-1/2 bg-pass'}`}
+                className={`absolute inset-y-0 ${towardIssue ? 'left-1/2 bg-flag' : 'right-1/2 bg-pass'}`}
                 style={{ width }}
               />
             </div>
             <span className="sr-only">
-              {towardIssue ? 'Pushes toward issue' : 'Pushes toward fine'} by {Math.abs(item.contribution).toFixed(2)}
+              {towardIssue ? t.review.towardIssue : t.review.towardFine}: {Math.abs(item.contribution).toFixed(2)}
             </span>
           </li>
         )
