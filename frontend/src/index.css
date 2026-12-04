@@ -2,22 +2,30 @@
 
 /*
  * Design tokens. Tailwind v4 turns each `--color-*` / `--font-*` variable
- * into utilities (e.g. `bg-surface`, `text-scan`, `font-mono`), so the whole
+ * into utilities (e.g. `bg-panel`, `text-scan`, `font-display`), so the
  * palette lives in one place and components never hard-code hex values.
+ *
+ * Every colour carries meaning; none is decoration:
+ *   scan  = the machine is looking (brand, focus, progress)
+ *   flag  = an issue / confirmed problem
+ *   pass  = fine / OK
+ *   audit = randomly sampled for an audit (unflagged but checked by a human)
  */
 @theme {
-  --color-void: #05070d; /* page background */
-  --color-surface: #0c111c; /* panels and cards */
-  --color-line: #1c2536; /* borders, dividers */
-  --color-ink: #e6edf7; /* primary text */
-  --color-dim: #8592a8; /* secondary text */
-  --color-scan: #38e1ff; /* brand accent: scanning, focus, links */
-  --color-flag: #ff4d8d; /* flagged / confirmed issue */
-  --color-pass: #3ddc97; /* passed / OK */
-  --color-warn: #ffb547; /* borderline / uncertain */
+  --color-ink: #0e1626; /* page background: deep navy, like a lightbox room */
+  --color-panel: #16213a; /* raised surfaces */
+  --color-rule: #26324d; /* borders, dividers, chart grid */
+  --color-paper: #e8eef7; /* primary text */
+  --color-mist: #8d9ab5; /* secondary text */
+  --color-scan: #6ee7f9;
+  --color-flag: #ff5c7a;
+  --color-pass: #7dd3a8;
+  --color-audit: #fbbf5a;
+  --color-idle: #33405e; /* not processed yet (mirrored in DnaHelix.tsx for three.js) */
 
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Chakra Petch', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace; /* numbers only */
 }
 
 @layer base {
@@ -26,6 +34,28 @@
   }
 
   body {
-    @apply bg-void text-ink font-sans antialiased;
+    @apply bg-ink text-paper font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-paper;
+    text-wrap: balance;
+  }
+
+  /* One visible, consistent keyboard focus style everywhere. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-scan;
+  }
+}
+
+/* The scan-beam sweep over the image being analysed (ScanBeam.tsx). */
+@keyframes sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
   }
 }

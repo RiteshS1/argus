@@ -5,6 +5,12 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // three.js lives in the lazily loaded Scan page chunk (~950 kB, ~250 kB
+    // gzipped). It's only fetched on that route, so the default 500 kB
+    // warning doesn't reflect what users download up front.
+    chunkSizeWarningLimit: 1000,
+  },
   server: {
     // In dev, the React app (port 5173) and FastAPI (port 8000) are different
     // origins. Proxying `/api` through Vite makes the browser see one origin,
