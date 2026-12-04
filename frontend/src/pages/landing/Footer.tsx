@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useI18n } from '../../i18n'
 
 const REPO = 'https://github.com/RiteshS1/argus'
-const PORTFOLIO = 'https://riteshh.in'
+const PORTFOLIO = 'https://riteshh.in/'
 
 /**
  * Studio footer: half a screen, closing on the name set as large as the

@@ -12,7 +12,7 @@ const SHORT = { en: 'EN', ja: '日本語' } as const
 export function LangToggle() {
   const { locale, setLocale, t } = useI18n()
   return (
-    <div role="group" aria-label={t.common.switchLanguage} className="flex border border-paper/60 text-sm">
+    <div role="group" aria-label={t.common.switchLanguage} translate="no" className="flex border border-paper/60 text-sm">
       {LOCALES.map((l) => (
         <button
           key={l}

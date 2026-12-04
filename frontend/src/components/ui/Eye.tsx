@@ -9,7 +9,7 @@ export type EyeState = 'closed' | 'looking' | 'pass' | 'flag'
 
 const IRIS: Record<EyeState, string> = {
   closed: 'var(--color-mist)',
-  looking: 'var(--color-paper)',
+  looking: 'var(--color-accent)',
   pass: 'var(--color-pass)',
   flag: 'var(--color-flag)',
 }

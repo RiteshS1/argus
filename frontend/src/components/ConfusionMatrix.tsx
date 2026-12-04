@@ -12,7 +12,7 @@ export function ConfusionMatrix({ c }: { c: Confusion }) {
     { text: m.tp, value: c.tp, tone: 'text-pass' },
     { text: m.fp, value: c.fp, tone: 'text-audit' },
     { text: m.fn, value: c.fn, tone: 'text-flag' },
-    { text: m.tn, value: c.tn, tone: 'text-pass' },
+    { text: m.tn, value: c.tn, tone: 'text-tn' },
   ]
   return (
     <div className="grid grid-cols-2 gap-px border border-rule bg-rule">

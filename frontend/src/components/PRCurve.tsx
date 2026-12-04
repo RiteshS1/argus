@@ -46,7 +46,7 @@ export function PRCurve({ curve, current }: { curve: CurvePoint[]; current: { pr
         {t.metrics.curveY}
       </text>
       <path d={path} fill="none" stroke="var(--color-accent)" strokeWidth={2} />
-      <circle cx={sx(current.recall)} cy={sy(current.precision)} r={6} fill="var(--color-flag)" stroke="var(--color-paper)" strokeWidth={2} />
+      <circle cx={sx(current.recall)} cy={sy(current.precision)} r={6} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth={2} />
     </svg>
   )
 }

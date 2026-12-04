@@ -24,6 +24,12 @@
   --color-flag: #ff5a5f; /* studio data only */
   --color-pass: #8fcf9b; /* studio data only */
   --color-audit: #a8b8ff; /* studio data only */
+  --color-tn: #6b7280; /* studio data only: correctly passed */
+  /* Flowchart node kinds (studio only; validated for colour-blind separation). */
+  --color-human: #5b7cf0;
+  --color-cv: #20a39e;
+  --color-ml: #a66cf0;
+  --color-decide: #c38f1f;
 
   --font-display: 'Archivo Variable', 'IBM Plex Sans JP', system-ui, sans-serif;
   --font-sans: 'IBM Plex Sans', 'IBM Plex Sans JP', system-ui, sans-serif;
@@ -31,6 +37,32 @@
 
   --animate-marquee: marquee 50s linear infinite;
   --animate-blink-caret: blink-caret 1.1s steps(1) infinite;
+}
+
+/*
+ * Studio theme. Pure black and white is tiring to read for long review
+ * sessions, so inside the studio (StudioShell adds `.studio`) the same
+ * tokens are redefined: a soft blue-black ground, softer text, a blue
+ * accent and clearer data colours. Because every utility reads these
+ * variables, nothing else needs to change; the landing page is untouched.
+ *
+ * Data colours were checked with a colour-vision-deficiency validator on
+ * the #151922 surface (lightness band, chroma, CVD ΔE, 3:1 contrast).
+ */
+.studio {
+  --color-ink: #0e1118;
+  --color-coal: #151922;
+  --color-smoke: #1d2331;
+  --color-rule: #2a3142;
+  --color-mist: #9aa3b6;
+  --color-paper: #e4e8f0;
+  --color-accent: #7f9bff;
+  --color-flag: #e5484d; /* real problem / flagged */
+  --color-pass: #2ea47a; /* caught / fine */
+  --color-audit: #c38f1f; /* audit sample, false alert */
+  --color-tn: #5d6b88; /* correctly passed */
+  background-color: var(--color-ink);
+  color: var(--color-paper);
 }
 
 @layer base {
@@ -113,6 +145,19 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     repeating-linear-gradient(to bottom, transparent 0 2px, rgb(255 255 255 / 0.25) 2px 3px);
   mix-blend-mode: overlay;
+}
+
+/* Flowchart connector: dashes that travel downward (PipelinePage Edge). */
+.flow-line {
+  background: repeating-linear-gradient(to bottom, var(--color-accent) 0 6px, transparent 6px 12px);
+  background-size: 100% 12px;
+  opacity: 0.6;
+  animation: flow 0.9s linear infinite;
+}
+@keyframes flow {
+  to {
+    background-position: 0 12px;
+  }
 }
 
 @keyframes marquee {

@@ -26,7 +26,7 @@ export function StudioShell() {
   const [drawer, setDrawer] = useState(false)
 
   return (
-    <div className="grain min-h-svh lg:grid lg:grid-cols-[19rem_1fr]">
+    <div className="studio grain min-h-svh lg:grid lg:grid-cols-[19rem_1fr]">
       <aside className="hidden h-svh flex-col gap-8 overflow-y-auto border-r border-rule p-6 lg:sticky lg:top-0 lg:flex">
         <Wordmark />
         <StudioNav />
@@ -105,6 +105,9 @@ function StudioNav({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label="Studio">
       <NavLink to="/app" end className={item} onClick={onNavigate}>
         {t.studio.nav.newBatch}
+      </NavLink>
+      <NavLink to="/app/pipeline" className={item} onClick={onNavigate}>
+        {t.studio.nav.pipeline}
       </NavLink>
       <NavLink to="/app/metrics/portrait" className={item} onClick={onNavigate}>
         {t.studio.nav.metrics}
