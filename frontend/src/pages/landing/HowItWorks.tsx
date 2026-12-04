@@ -46,10 +46,10 @@ export function HowItWorks() {
                   onClick={() => setStep(i)}
                   aria-current={i === step ? 'step' : undefined}
                   className={`group grid w-full grid-cols-[3rem_1fr] gap-x-3 border-l-2 py-3 pl-4 text-left transition-colors duration-300 ${
-                    i === step ? 'border-amber' : 'border-rule hover:border-paper/50'
+                    i === step ? 'border-accent' : 'border-rule hover:border-paper/50'
                   }`}
                 >
-                  <span className={`font-mono text-sm ${i === step ? 'text-amber' : 'text-mist'}`}>0{i + 1}</span>
+                  <span className={`font-mono text-sm ${i === step ? 'text-accent' : 'text-mist'}`}>0{i + 1}</span>
                   <span className={`font-display text-xl transition-colors ${i === step ? 'text-paper' : 'text-paper/50 group-hover:text-paper/80'}`}>
                     {s.name}
                   </span>
@@ -67,7 +67,7 @@ export function HowItWorks() {
           </ol>
           {/* Scroll progress through the steps. */}
           <div className="mt-6 hidden h-0.5 bg-rule lg:block" aria-hidden="true">
-            <div className="h-full bg-amber transition-[width] duration-300" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+            <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
           </div>
         </div>
         <StepVisual step={step} />

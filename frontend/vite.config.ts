@@ -6,9 +6,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // three.js lives in the lazily loaded hero scene chunk (EyeSphere, ~920 kB,
-    // ~245 kB gzipped), fetched after the landing text paints, so the default
-    // 500 kB warning doesn't reflect what blocks the first render.
+    // The main chunk (~745 kB, ~245 kB gzipped) holds React, Motion, GSAP and
+    // Lenis; acceptable for a portfolio app, and code-splitting the landing
+    // page from the studio is listed as an optimisation in docs/PLAN.md.
     chunkSizeWarningLimit: 1000,
   },
   server: {

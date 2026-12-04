@@ -4,7 +4,9 @@ import { Lens } from '../../components/scan/Lens'
 import { Viewfinder } from '../../components/ui/Viewfinder'
 import { useI18n } from '../../i18n'
 
-const DEMO = '/demo/crack.jpg' // a real photo from the inspection demo set
+// Real photos from the hero (public/specimens), so the story uses one cast.
+const DEMO = '/specimens/crack.jpg'
+const BATCH = ['portrait', 'cut', 'blur', 'crack'].map((id) => `/specimens/${id}.jpg`)
 
 // CSS filters that imitate the degradations Argus is trained to catch.
 const BATCH_FILTERS = [
@@ -51,7 +53,7 @@ function Batch() {
       {BATCH_FILTERS.map((filter, i) => (
         <motion.img
           key={i}
-          src={DEMO}
+          src={BATCH[i % BATCH.length]}
           alt=""
           initial={{ opacity: 0, y: -30, rotate: (i % 3) - 1 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
@@ -76,7 +78,7 @@ function Checks({ labels }: { labels: string[] }) {
             transition={{ delay: 0.3 + i * 0.35 }}
             className="bg-ink/80 px-2 py-0.5"
           >
-            <span className="text-amber">✓</span> {label}
+            <span className="text-accent">✓</span> {label}
           </motion.li>
         ))}
       </ul>
@@ -92,13 +94,13 @@ function Score({ label, threshold, flagged }: { label: string; threshold: string
       <div>
         <div className="flex items-baseline justify-between font-mono">
           <span className="text-mist">{label}</span>
-          <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="text-3xl text-flag">
+          <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="text-3xl text-paper">
             {value.toFixed(2)}
           </motion.span>
         </div>
         <div className="relative mt-3 h-3 border border-paper/60">
           <motion.div
-            className="h-full bg-flag"
+            className="h-full bg-accent"
             initial={{ width: 0 }}
             animate={{ width: `${value * 100}%` }}
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
@@ -116,13 +118,13 @@ function Decide({ confirm, falseAlert, flagged }: { confirm: string; falseAlert:
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-8">
       <div className="relative w-3/5">
-        <img src={DEMO} alt="" className="w-full border-2 border-flag" />
+        <img src={DEMO} alt="" className="w-full border-2 border-accent" />
         <Stamp text={flagged} delay={0.2} />
       </div>
       <div className="grid w-full max-w-xs grid-cols-2 gap-3 text-sm">
         <motion.span
-          initial={{ x: 0, y: 0, boxShadow: '4px 4px 0 var(--color-flag)' }}
-          animate={{ x: 4, y: 4, boxShadow: '0px 0px 0 var(--color-flag)', backgroundColor: 'var(--color-amber)', color: 'var(--color-ink)' }}
+          initial={{ backgroundColor: 'rgba(0,0,0,0)', color: 'var(--color-paper)' }}
+          animate={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-ink)' }}
           transition={{ delay: 1.2, duration: 0.15 }}
           className="border-2 border-paper px-3 py-2"
         >
@@ -146,7 +148,7 @@ function Loop({ labels }: { labels: string[] }) {
         cy="50"
         r={r}
         fill="none"
-        stroke="var(--color-amber)"
+        stroke="var(--color-accent)"
         strokeWidth="0.6"
         strokeDasharray="2 2"
         animate={{ strokeDashoffset: [0, -40] }}
@@ -176,7 +178,7 @@ function Stamp({ text, delay }: { text: string; delay: number }) {
       initial={{ opacity: 0, scale: 2.2, rotate: -14 }}
       animate={{ opacity: 1, scale: 1, rotate: -8 }}
       transition={{ delay, type: 'spring', stiffness: 420, damping: 18 }}
-      className="absolute right-[12%] top-[12%] border-[3px] border-flag px-3 py-1 font-display display-wide text-lg uppercase text-flag"
+      className="absolute right-[12%] top-[12%] border-[3px] border-accent bg-ink/60 px-3 py-1 font-display display-wide text-lg uppercase text-accent"
     >
       {text}
     </motion.span>

@@ -9,7 +9,7 @@ export type EyeState = 'closed' | 'looking' | 'pass' | 'flag'
 
 const IRIS: Record<EyeState, string> = {
   closed: 'var(--color-mist)',
-  looking: 'var(--color-amber)',
+  looking: 'var(--color-paper)',
   pass: 'var(--color-pass)',
   flag: 'var(--color-flag)',
 }
@@ -27,10 +27,11 @@ export function Eye({ state = 'looking', size = 24, className = '' }: { state?: 
         className="origin-center transition-transform duration-300 ease-out"
         style={{ transform: `scaleY(${open ? 1 : 0.05})`, transformBox: 'fill-box' }}
       >
-        <path d="M2.5 12c3.5-6 15.5-6 19 0-3.5 6-15.5 6-19 0Z" fill="var(--color-paper)" />
+        {/* Outlined almond (monochrome); the iris carries the state colour. */}
+        <path d="M2.5 12c3.5-6 15.5-6 19 0-3.5 6-15.5 6-19 0Z" fill="var(--color-ink)" stroke="var(--color-paper)" strokeWidth="1.4" />
         <circle cx="12" cy="12" r="4.4" fill={IRIS[state]} />
         <circle cx="12" cy="12" r="2" fill="var(--color-ink)" />
-        <circle cx="13.4" cy="10.6" r="0.9" fill="var(--color-paper)" />
+        <circle cx="13.4" cy="10.6" r="0.8" fill="var(--color-paper)" />
       </g>
     </svg>
   )

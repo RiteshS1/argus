@@ -32,11 +32,11 @@ function Item({ q, a }: { q: string; a: string }) {
         onClick={() => setOpen((v) => !v)}
         className="group flex w-full items-center justify-between gap-6 py-6 text-left"
       >
-        <span className="font-display text-xl transition-colors group-hover:text-amber sm:text-2xl">{q}</span>
+        <span className="font-display text-xl transition-colors group-hover:text-accent sm:text-2xl">{q}</span>
         {/* Plus that turns into a cross. */}
         <span aria-hidden="true" className={`relative size-5 shrink-0 transition-transform duration-300 ${open ? 'rotate-45' : ''}`}>
-          <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-amber" />
-          <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-amber" />
+          <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-accent" />
+          <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-accent" />
         </span>
       </button>
       <AnimatePresence initial={false}>

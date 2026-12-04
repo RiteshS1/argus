@@ -68,9 +68,9 @@ function ProfilePicker({ value, onChange }: { value: Profile; onChange: (p: Prof
           return (
             <label
               key={p}
-              className={`group relative cursor-pointer border p-5 transition-[transform,box-shadow,border-color] duration-200 ${
+              className={`group relative cursor-pointer border p-5 transition-colors duration-200 ${
                 selected
-                  ? '-translate-x-1 -translate-y-1 border-paper shadow-[6px_6px_0_var(--color-amber)]'
+                  ? 'border-paper bg-coal'
                   : 'border-rule hover:border-paper/60'
               }`}
             >
@@ -81,7 +81,7 @@ function ProfilePicker({ value, onChange }: { value: Profile; onChange: (p: Prof
               </span>
               <span className="mt-1 block text-sm text-mist">{t.profiles[p].example}</span>
               <span className="mt-4 block text-sm text-paper/80">
-                <span className="font-mono text-xs text-amber">{t.upload.checksLabel} </span>
+                <span className="font-mono text-xs text-accent">{t.upload.checksLabel} </span>
                 {t.profiles[p].checks}
               </span>
             </label>
@@ -115,7 +115,7 @@ function DropZone({ files, onFiles }: { files: File[]; onFiles: (f: File[]) => v
       onDrop={onDrop}
       animate={{ scale: hover ? 1.01 : 1 }}
       className={`mt-6 flex min-h-40 flex-col items-center justify-center gap-3 border-2 border-dashed p-8 text-center transition-colors ${
-        hover ? 'border-amber bg-amber/5' : 'border-rule'
+        hover ? 'border-accent bg-accent/5' : 'border-rule'
       }`}
     >
       <Eye state={hover || files.length ? 'looking' : 'closed'} size={40} />
@@ -123,13 +123,13 @@ function DropZone({ files, onFiles }: { files: File[]; onFiles: (f: File[]) => v
       {files.length === 0 ? (
         <p className="text-paper/75">
           {t.upload.drop(MAX_FILES)}{' '}
-          <label htmlFor={inputId} className="cursor-pointer text-amber underline underline-offset-4 hover:text-paper">
+          <label htmlFor={inputId} className="cursor-pointer text-accent underline underline-offset-4 hover:text-paper">
             {t.upload.choose}
           </label>
         </p>
       ) : (
         <p>
-          <span className="font-mono text-amber">{t.upload.ready(files.length)}</span>{' '}
+          <span className="font-mono text-accent">{t.upload.ready(files.length)}</span>{' '}
           <button type="button" onClick={() => onFiles([])} className="ml-2 text-mist underline underline-offset-4 hover:text-paper">
             {t.upload.clear}
           </button>
@@ -169,11 +169,11 @@ function RecentBatches() {
                   : t.upload.scanning(b.processed, b.total)}
             </p>
             <div className="mt-2 flex gap-4 text-sm">
-              <Link to={`/app/batches/${b.id}/scan`} className="text-amber hover:underline">
+              <Link to={`/app/batches/${b.id}/scan`} className="text-accent hover:underline">
                 {t.upload.scanView}
               </Link>
               {b.status === 'done' && (
-                <Link to={`/app/batches/${b.id}/review`} className="text-amber hover:underline">
+                <Link to={`/app/batches/${b.id}/review`} className="text-accent hover:underline">
                   {t.upload.reviewQueue}
                 </Link>
               )}

@@ -3,33 +3,33 @@
 
 /*
  * Design tokens. Tailwind v4 turns each `--color-*` / `--font-*` variable
- * into utilities (e.g. `bg-coal`, `text-amber`, `font-display`), so the
+ * into utilities (e.g. `bg-coal`, `text-accent`, `font-display`), so the
  * palette lives in one place and components never hard-code hex values.
  *
- * The look: a darkroom. True black, cream "paper" type, square corners,
- * hard offset shadows instead of soft blur, film grain and faint scanlines.
- * Every colour carries meaning:
- *   amber = the machine is looking / the main action
- *   flag  = an issue (red-orange)
- *   pass  = fine
- *   audit = randomly sampled for a human check
+ * The look: a monochrome lab print. Black, white and a ladder of greys,
+ * hairline rules, square corners, film grain and faint scanlines.
+ * Colour is reserved for data in the studio, never for decoration:
+ *   flag  = an issue           pass  = fine
+ *   audit = sampled for a human check
+ * The landing page uses no colour at all.
  */
 @theme {
   --color-ink: #000000; /* page background */
-  --color-coal: #12110f; /* raised surfaces */
-  --color-rule: #2e2a25; /* borders, chart grid */
-  --color-paper: #f3ecdd; /* primary text: warm cream */
-  --color-mist: #a39b8b; /* secondary text (7:1 on black) */
-  --color-amber: #ffb020;
-  --color-flag: #ee4b2b;
-  --color-pass: #a9c98a;
-  --color-audit: #9db7ff;
+  --color-coal: #0f0f0f; /* raised surfaces */
+  --color-smoke: #1c1c1c; /* hover fills, tracks */
+  --color-rule: #2a2a2a; /* borders, chart grid */
+  --color-mist: #8c8c8c; /* secondary text (6.4:1 on black) */
+  --color-paper: #ededed; /* primary text */
+  --color-accent: #ffffff; /* focus, active, the main action */
+  --color-flag: #ff5a5f; /* studio data only */
+  --color-pass: #8fcf9b; /* studio data only */
+  --color-audit: #a8b8ff; /* studio data only */
 
   --font-display: 'Archivo Variable', 'IBM Plex Sans JP', system-ui, sans-serif;
   --font-sans: 'IBM Plex Sans', 'IBM Plex Sans JP', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace; /* instrument readouts */
 
-  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee: marquee 50s linear infinite;
   --animate-blink-caret: blink-caret 1.1s steps(1) infinite;
 }
 
@@ -63,11 +63,11 @@
 
   /* One visible, consistent keyboard focus style everywhere. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-amber;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 
   ::selection {
-    @apply bg-amber text-ink;
+    @apply bg-accent text-ink;
   }
 }
 
@@ -79,22 +79,19 @@
     letter-spacing: -0.02em;
   }
 
-  /* Primary action: amber slab with a hard red shadow that "presses" on hover. */
+  /* Primary action: a white slab. On hover a black fill rises from the
+     bottom (background-size animates), turning it into an outlined button. */
   .btn-primary {
-    @apply inline-flex items-center gap-2 border-2 border-ink bg-amber px-5 py-2.5 font-medium text-ink transition-[transform,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-40;
-    box-shadow: 5px 5px 0 var(--color-flag);
+    @apply inline-flex items-center gap-2 border border-accent px-5 py-2.5 font-medium text-ink transition-[background-size,color] duration-300 ease-out disabled:pointer-events-none disabled:opacity-40;
+    background: linear-gradient(var(--color-ink), var(--color-ink)) bottom / 100% 0% no-repeat, var(--color-accent);
   }
   .btn-primary:hover {
-    transform: translate(2px, 2px);
-    box-shadow: 3px 3px 0 var(--color-flag);
-  }
-  .btn-primary:active {
-    transform: translate(5px, 5px);
-    box-shadow: 0 0 0 var(--color-flag);
+    @apply text-accent;
+    background-size: 100% 100%, auto;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center gap-2 border border-paper/60 px-5 py-2.5 text-paper transition-colors duration-150 hover:border-amber hover:bg-amber/10 hover:text-amber disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex items-center gap-2 border border-paper/40 px-5 py-2.5 text-paper transition-colors duration-150 hover:border-accent hover:bg-smoke disabled:pointer-events-none disabled:opacity-40;
   }
 
   /* Dotted underline marks a term that has an explanation tooltip. */
@@ -137,5 +134,18 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hero specimens (pages/landing/Specimens.tsx). Hover or focus holds the
+   machine view. On the 2-column phone grid, every panel reveals with the
+   whole sweep, since a left-to-right order across rows would look broken. */
+.specimen:hover,
+.specimen:focus-visible {
+  --r: 1 !important;
+}
+@media (max-width: 1023px) {
+  .specimen {
+    --r: var(--p) !important;
   }
 }

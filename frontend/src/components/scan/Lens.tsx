@@ -24,13 +24,13 @@ export function Lens({
   src,
   alt,
   moving = true,
-  tone = 'amber',
+  tone = 'accent',
   children,
 }: {
   src: string
   alt: string
   moving?: boolean
-  tone?: 'amber' | 'flag' | 'pass'
+  tone?: 'accent' | 'flag' | 'pass'
   /** Overlays (captions, readouts) drawn above the image. */
   children?: ReactNode
 }) {
@@ -48,7 +48,7 @@ export function Lens({
     root.current.style.setProperty('--ly', `${y}%`)
   })
 
-  const ring = { amber: 'var(--color-amber)', flag: 'var(--color-flag)', pass: 'var(--color-pass)' }[tone]
+  const ring = { accent: 'var(--color-accent)', flag: 'var(--color-flag)', pass: 'var(--color-pass)' }[tone]
 
   return (
     <div

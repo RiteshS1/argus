@@ -72,7 +72,7 @@ export function MetricsPage() {
               key={p}
               to={`/app/metrics/${p}`}
               className={({ isActive }) =>
-                `px-4 py-1.5 text-sm transition-colors ${isActive ? 'bg-amber text-ink' : 'text-paper hover:text-amber'}`
+                `px-4 py-1.5 text-sm transition-colors ${isActive ? 'bg-accent text-ink' : 'text-paper hover:text-accent'}`
               }
             >
               {t.profiles[p].name}
@@ -118,7 +118,7 @@ export function MetricsPage() {
             />
             <div className="flex flex-wrap items-center gap-3 border border-paper/60 p-4">
               <p className="mr-auto">
-                {m.suggestion} <span className="font-mono text-amber">{pct(recommended)}</span>
+                {m.suggestion} <span className="font-mono text-accent">{pct(recommended)}</span>
               </p>
               <button type="button" onClick={() => setThreshold(Number(recommended.toFixed(2)))} className="btn-ghost !px-3 !py-1.5 text-sm">
                 {m.useSuggestion}
@@ -208,7 +208,7 @@ function Versions({
             {versions.map((v) => (
               <tr key={v.id} className={`border-b border-rule transition-colors hover:bg-coal ${v.is_active ? 'text-paper' : 'text-paper/70'}`}>
                 <td className="py-3 pr-4">
-                  v{v.version} {v.is_active && <span className="ml-1 bg-amber px-1.5 text-xs text-ink">{m.active}</span>}
+                  v{v.version} {v.is_active && <span className="ml-1 bg-accent px-1.5 text-xs text-ink">{m.active}</span>}
                 </td>
                 <td className="py-3 pr-4">{v.n_train}</td>
                 <td className="py-3 pr-4">{v.n_human}</td>
@@ -244,7 +244,7 @@ function Slider(props: {
     <div>
       <div className="flex justify-between gap-4">
         <span>{label}</span>
-        <span className="font-mono text-amber">{display}</span>
+        <span className="font-mono text-accent">{display}</span>
       </div>
       <input
         type="range"
@@ -252,7 +252,7 @@ function Slider(props: {
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={name}
         aria-valuetext={display}
-        className="mt-3 w-full accent-amber"
+        className="mt-3 w-full accent-accent"
         {...range}
       />
     </div>
@@ -261,8 +261,8 @@ function Slider(props: {
 
 function Radio({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 transition-colors hover:text-amber">
-      <input type="radio" checked={checked} onChange={onChange} className="accent-amber" />
+    <label className="flex cursor-pointer items-center gap-2 transition-colors hover:text-accent">
+      <input type="radio" checked={checked} onChange={onChange} className="accent-accent" />
       {children}
     </label>
   )

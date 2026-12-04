@@ -61,12 +61,12 @@ export function ScanPage() {
 
       {/* Progress bar along the full width, like a film counter. */}
       <div className="h-1 bg-rule" aria-hidden="true">
-        <motion.div className="h-full bg-amber" animate={{ width: total ? `${(done / total) * 100}%` : '0%' }} />
+        <motion.div className="h-full bg-accent" animate={{ width: total ? `${(done / total) * 100}%` : '0%' }} />
       </div>
 
       <div className="grid gap-10 xl:grid-cols-[minmax(0,34rem)_1fr]">
         <section aria-label={t.scan.looking}>
-          <Viewfinder tone={focus?.flagged ? 'flag' : 'amber'}>
+          <Viewfinder tone={focus?.flagged ? 'flag' : 'accent'}>
             <div className="relative aspect-square border border-rule bg-coal">
               <AnimatePresence mode="popLayout">
                 {focus ? (
@@ -82,7 +82,7 @@ export function ScanPage() {
                       src={urls.imageFile(focus.imageId)}
                       alt={t.scan.photo(focus.position + 1)}
                       moving={!scan.finished}
-                      tone={focus.finished ? (focus.flagged ? 'flag' : 'pass') : 'amber'}
+                      tone={focus.finished ? (focus.flagged ? 'flag' : 'pass') : 'accent'}
                     >
                       <Readout slot={focus} />
                     </Lens>
@@ -117,7 +117,7 @@ export function ScanPage() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="border border-paper/70 p-6 shadow-[6px_6px_0_var(--color-amber)]"
+              className="border border-paper/70 p-6"
             >
               <p className="font-display display-wide text-2xl">{t.scan.doneTitle}</p>
               <p className="mt-2 max-w-lg text-paper/75">{t.scan.doneBody(batch.flagged, batch.audit)}</p>
@@ -139,7 +139,7 @@ function Readout({ slot }: { slot: Slot }) {
     <div className="pointer-events-none absolute inset-0 flex items-start justify-between gap-2 p-3 font-mono text-xs">
       <span className="bg-ink/85 px-2 py-1">
         {t.scan.photo(slot.position + 1)}
-        {slot.stage && <span className="text-amber"> / {stageLabel(t, slot.stage)}</span>}
+        {slot.stage && <span className="text-accent"> / {stageLabel(t, slot.stage)}</span>}
       </span>
       {slot.score !== null && (
         <span className={`px-2 py-1 text-ink ${slot.flagged ? 'bg-flag' : 'bg-pass'}`}>P {slot.score.toFixed(2)}</span>
@@ -157,7 +157,7 @@ function Readout({ slot }: { slot: Slot }) {
   )
 }
 
-/** One eye per pipeline stage: open = running, amber-filled = done. */
+/** One eye per pipeline stage: open = running, accent-filled = done. */
 function StageRail({ stages, current, finished }: { stages: string[]; current: string | null; finished: boolean }) {
   const { t } = useI18n()
   const at = current ? stages.indexOf(current) : finished ? stages.length : -1
@@ -188,7 +188,7 @@ function ContactSheet({ slots }: { slots: Slot[] }) {
           <li
             key={s.imageId}
             className={`relative aspect-square overflow-hidden border transition-colors duration-300 ${
-              state === 'flag' ? 'border-flag' : state === 'looking' ? 'border-amber' : 'border-rule'
+              state === 'flag' ? 'border-flag' : state === 'looking' ? 'border-accent' : 'border-rule'
             }`}
           >
             {s.finished || s.stage ? (

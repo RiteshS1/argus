@@ -25,7 +25,7 @@ export function Concepts() {
             {c.results.map((r) => (
               <div key={r.label} className="border-b border-rule py-8 sm:border-b-0 sm:border-r sm:px-6 sm:first:pl-0 sm:last:border-r-0">
                 <dt className="sr-only">{r.label}</dt>
-                <dd className="font-display display-wide text-[clamp(3rem,6vw,5.5rem)] leading-none text-amber">{r.value}</dd>
+                <dd className="font-display display-wide text-[clamp(3rem,6vw,5.5rem)] leading-none text-accent">{r.value}</dd>
                 <dd className="mt-3 max-w-xs text-paper/75">{r.label}</dd>
               </div>
             ))}
@@ -51,12 +51,12 @@ function Column({ title, intro, items }: { title: string; intro: string; items: 
   )
 }
 
-/** Hover lifts the card onto a hard amber shadow and lights its formula. */
+/** Hover lifts the card onto a hard accent shadow and lights its formula. */
 export function ConceptCard({ name, formula, body }: Concept) {
   return (
-    <li className="group border border-rule bg-ink p-6 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-x-1 hover:-translate-y-1 hover:border-paper/70 hover:shadow-[6px_6px_0_var(--color-amber)]">
+    <li className="group border border-rule bg-ink p-6 transition-colors duration-300 hover:border-paper/60 hover:bg-coal">
       <h4 className="font-display text-xl">{name}</h4>
-      <pre className="mt-3 overflow-x-auto whitespace-pre-wrap border-l-2 border-rule bg-coal px-3 py-2 font-mono text-sm text-paper/80 transition-colors group-hover:border-amber group-hover:text-amber">
+      <pre className="mt-3 overflow-x-auto whitespace-pre-wrap border-l-2 border-rule bg-coal px-3 py-2 font-mono text-sm text-paper/80 transition-colors group-hover:border-accent group-hover:text-accent">
         {formula}
       </pre>
       <p className="mt-3 text-paper/75">{body}</p>

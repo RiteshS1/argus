@@ -4,8 +4,8 @@ import type { ReactNode } from 'react'
  * Camera-viewfinder corner brackets around any content: the visual motif
  * for "a machine is looking at this". Purely decorative (aria-hidden).
  */
-export function Viewfinder({ children, className = '', tone = 'paper' }: { children: ReactNode; className?: string; tone?: 'paper' | 'amber' | 'flag' }) {
-  const color = { paper: 'border-paper/70', amber: 'border-amber', flag: 'border-flag' }[tone]
+export function Viewfinder({ children, className = '', tone = 'paper' }: { children: ReactNode; className?: string; tone?: 'paper' | 'accent' | 'flag' }) {
+  const color = { paper: 'border-paper/70', accent: 'border-accent', flag: 'border-flag' }[tone]
   const corner = `pointer-events-none absolute size-4 ${color}`
   return (
     <div className={`relative ${className}`}>

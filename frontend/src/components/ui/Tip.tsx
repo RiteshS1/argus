@@ -47,7 +47,7 @@ export function Tip({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className={`pointer-events-none absolute left-1/2 z-50 w-64 -translate-x-1/2 border border-paper/80 bg-ink px-3 py-2 text-left text-sm font-normal leading-snug text-paper shadow-[4px_4px_0_var(--color-amber)] ${
+            className={`pointer-events-none absolute left-1/2 z-50 w-64 -translate-x-1/2 border border-paper/80 bg-ink px-3 py-2 text-left text-sm font-normal leading-snug text-paper ${
               side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
             }`}
           >

@@ -21,7 +21,7 @@ export function FieldNotes({ page }: { page: NotesKey }) {
   return (
     <section aria-labelledby="notes-heading">
       <h2 id="notes-heading" className="flex items-center gap-2 font-mono text-xs font-normal text-mist">
-        <span className="size-1.5 bg-amber" aria-hidden="true" />
+        <span className="size-1.5 bg-accent" aria-hidden="true" />
         {t.studio.notesTitle}
       </h2>
       <ul className="mt-3 border-t border-rule">
@@ -35,7 +35,7 @@ export function FieldNotes({ page }: { page: NotesKey }) {
                 onClick={() => setOpen({ ...open, [page]: expanded ? -1 : i })}
                 className="group flex w-full items-center justify-between gap-3 py-3 text-left"
               >
-                <span className={`font-display transition-colors ${expanded ? 'text-amber' : 'group-hover:text-amber'}`}>{note.name}</span>
+                <span className={`font-display transition-colors ${expanded ? 'text-accent' : 'group-hover:text-accent'}`}>{note.name}</span>
                 <span aria-hidden="true" className={`font-mono text-mist transition-transform duration-300 ${expanded ? 'rotate-90' : ''}`}>
                   ›
                 </span>
@@ -49,7 +49,7 @@ export function FieldNotes({ page }: { page: NotesKey }) {
                     transition={{ duration: 0.25 }}
                     className="overflow-hidden"
                   >
-                    <pre className="whitespace-pre-wrap border-l-2 border-amber bg-coal px-3 py-2 font-mono text-[0.8rem] leading-relaxed text-amber">
+                    <pre className="whitespace-pre-wrap border-l-2 border-accent bg-coal px-3 py-2 font-mono text-[0.8rem] leading-relaxed text-accent">
                       {note.formula}
                     </pre>
                     <p className="pb-4 pt-2 text-sm leading-relaxed text-paper/75">{note.body}</p>

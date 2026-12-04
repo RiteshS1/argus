@@ -31,7 +31,7 @@ export function StudioShell() {
         <Wordmark />
         <StudioNav />
         <FieldNotes page={notes} />
-        <Link to="/" className="mt-auto text-sm text-mist transition-colors hover:text-amber">
+        <Link to="/" className="mt-auto text-sm text-mist transition-colors hover:text-accent">
           ← {t.common.backToStory}
         </Link>
       </aside>
@@ -99,7 +99,7 @@ function StudioNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n()
   const item = ({ isActive }: { isActive: boolean }) =>
     `block border-l-2 px-3 py-1.5 transition-colors ${
-      isActive ? 'border-amber text-paper' : 'border-transparent text-mist hover:border-paper/40 hover:text-paper'
+      isActive ? 'border-accent text-paper' : 'border-transparent text-mist hover:border-paper/40 hover:text-paper'
     }`
   return (
     <nav aria-label="Studio">

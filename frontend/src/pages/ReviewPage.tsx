@@ -87,7 +87,7 @@ export function ReviewPage() {
     return (
       <p className="text-mist">
         {t.review.empty}{' '}
-        <Link to="/app" className="text-amber underline">
+        <Link to="/app" className="text-accent underline">
           {t.review.back}
         </Link>
       </p>
@@ -106,7 +106,7 @@ export function ReviewPage() {
           </span>
         </div>
         <div className="h-1 bg-rule" aria-hidden="true">
-          <motion.div className="h-full bg-amber" animate={{ width: `${(reviewed / queue.length) * 100}%` }} />
+          <motion.div className="h-full bg-accent" animate={{ width: `${(reviewed / queue.length) * 100}%` }} />
         </div>
         <Viewfinder tone={current?.flagged ? 'flag' : 'paper'} className="mx-auto w-full max-w-[min(100%,62svh)]">
           {detail ? (
@@ -124,7 +124,7 @@ export function ReviewPage() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="border border-pass p-5 shadow-[5px_5px_0_var(--color-pass)]"
+            className="border border-pass p-5"
           >
             <p>{t.review.complete}</p>
             <Link to={`/app/metrics/${batch.profile}`} className="btn-primary mt-4">
@@ -156,7 +156,7 @@ function QueueStrip({
           onClick={() => onSelect(i)}
           aria-current={i === index}
           className={`relative w-16 shrink-0 border-2 transition-[transform,border-color] duration-200 hover:-translate-y-1 ${
-            i === index ? 'border-amber' : im.flagged ? 'border-flag/50' : 'border-rule'
+            i === index ? 'border-accent' : im.flagged ? 'border-flag/50' : 'border-rule'
           }`}
         >
           <img
@@ -228,14 +228,14 @@ function Verdict({
               disabled={busy}
               onClick={() => onDecide(decision)}
               aria-pressed={chosen}
-              className={`border-2 px-3 py-3 text-left transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 disabled:opacity-50 ${
+              className={`border-2 px-3 py-3 text-left transition-colors duration-150 disabled:opacity-50 ${
                 chosen
                   ? positive
                     ? 'border-flag bg-flag text-ink'
                     : 'border-pass bg-pass text-ink'
                   : positive
-                    ? 'border-paper/60 hover:shadow-[4px_4px_0_var(--color-flag)]'
-                    : 'border-paper/60 hover:shadow-[4px_4px_0_var(--color-pass)]'
+                    ? 'border-paper/60 hover:border-flag'
+                    : 'border-paper/60 hover:border-pass'
               }`}
             >
               <span className="block">{t.decisions[decision]}</span>

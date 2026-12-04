@@ -32,7 +32,7 @@ export function Myth() {
               key={row.myth}
               className="group grid gap-2 border-b border-rule px-2 py-7 transition-colors duration-300 hover:bg-coal sm:grid-cols-[minmax(0,22rem)_1fr] sm:gap-10"
             >
-              <span className="font-display display-wide text-2xl text-amber transition-transform duration-300 group-hover:translate-x-2 sm:text-3xl">
+              <span className="font-display display-wide text-2xl text-accent transition-transform duration-300 group-hover:translate-x-2 sm:text-3xl">
                 {row.myth}
               </span>
               <span className="max-w-2xl text-lg text-paper/85">{row.product}</span>
@@ -69,25 +69,34 @@ function UseCase({ name, body }: { name: string; body: string }) {
       <motion.span
         variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-6 block h-0.5 origin-left bg-amber"
+        className="mt-6 block h-0.5 origin-left bg-accent"
       />
     </motion.li>
   )
 }
 
-/** A peacock-feather "eye" (ocellus): where Hera placed Argus's eyes. */
+/**
+ * A peacock-feather "eye" (ocellus), where Hera placed Argus's eyes, drawn
+ * as line art: nested rings and barbs, in white and greys only. The rings
+ * breathe slowly (CSS), the only ambient motion in this section.
+ */
 function Ocellus() {
+  const rings = [
+    { rx: 62, ry: 92, dy: 0, w: 1.2, o: 0.9 },
+    { rx: 48, ry: 70, dy: 8, w: 1, o: 0.7 },
+    { rx: 34, ry: 46, dy: 14, w: 1, o: 0.55 },
+    { rx: 20, ry: 25, dy: 20, w: 0, o: 1 }, // the filled pupil
+  ]
   return (
     <figure aria-hidden="true" className="relative hidden self-center lg:block">
       <svg viewBox="0 0 200 300" className="w-full">
-        {/* Barbs radiating from the eye. */}
-        {Array.from({ length: 48 }, (_, i) => {
-          const a = (i / 48) * Math.PI * 2
+        {Array.from({ length: 64 }, (_, i) => {
+          const a = (i / 64) * Math.PI * 2
           return (
             <line
               key={i}
-              x1={100 + Math.cos(a) * 62}
-              y1={150 + Math.sin(a) * 92}
+              x1={100 + Math.cos(a) * 66}
+              y1={150 + Math.sin(a) * 98}
               x2={100 + Math.cos(a) * 98}
               y2={150 + Math.sin(a) * 146}
               stroke="var(--color-rule)"
@@ -95,11 +104,22 @@ function Ocellus() {
             />
           )
         })}
-        <ellipse cx="100" cy="150" rx="62" ry="92" fill="none" stroke="var(--color-paper)" strokeWidth="1.2" />
-        <ellipse cx="100" cy="158" rx="46" ry="66" fill="var(--color-amber)" />
-        <ellipse cx="100" cy="166" rx="32" ry="42" fill="var(--color-flag)" />
-        <ellipse cx="100" cy="172" rx="20" ry="24" fill="var(--color-ink)" />
-        <circle cx="93" cy="164" r="4" fill="var(--color-paper)" />
+        {rings.map((r, i) => (
+          <ellipse
+            key={i}
+            cx="100"
+            cy={150 + r.dy}
+            rx={r.rx}
+            ry={r.ry}
+            fill={r.w ? 'none' : 'var(--color-paper)'}
+            stroke="var(--color-paper)"
+            strokeWidth={r.w}
+            opacity={r.o}
+            className="origin-center animate-[pulse_6s_ease-in-out_infinite]"
+            style={{ animationDelay: `${i * 0.4}s`, transformBox: 'fill-box' }}
+          />
+        ))}
+        <circle cx="93" cy="164" r="4" fill="var(--color-ink)" />
       </svg>
     </figure>
   )

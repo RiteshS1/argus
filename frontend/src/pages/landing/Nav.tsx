@@ -34,7 +34,7 @@ export function Nav() {
               <a href={href} className="group relative py-1 text-paper/85 transition-colors hover:text-paper">
                 {label}
                 {/* Underline that wipes in from the left on hover. */}
-                <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-amber transition-transform duration-300 group-hover:scale-x-100" />
+                <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
               </a>
             </li>
           ))}

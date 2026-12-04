@@ -2,7 +2,7 @@ import { urls } from '../lib/api'
 import type { Box, ImageDetail } from '../lib/types'
 
 const BOX_COLORS: Record<Box['kind'], string> = {
-  face: 'var(--color-amber)',
+  face: 'var(--color-accent)',
   text: 'var(--color-audit)',
   crack: 'var(--color-flag)',
 }
