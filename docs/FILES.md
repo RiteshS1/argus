@@ -86,12 +86,14 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 
 | File | Purpose |
 |---|---|
-| `main.tsx` | Fonts, CSS, i18n provider, React Query client, router |
+| `main.tsx` | Fonts, CSS, i18next initialisation, React Query client, router |
 | `router.tsx` | URL → page; studio routes declare their sidebar notes in `handle.notes`; old URLs redirect |
 | `index.css` | Design tokens: monochrome for the landing page, a `.studio` scope that redefines them (soft blue-black, blue accent, validated data colours); buttons, grain, flowchart dash animation |
-| `i18n/en.ts`, `i18n/ja.ts` | All copy. `Dict = typeof en`, so Japanese must have every key (compile error otherwise) |
-| `i18n/detect.ts` (+ test) | Pure: saved choice → browser languages → Tokyo time zone → English |
-| `i18n/I18nProvider.tsx`, `context.ts`, `index.ts` | Locale state, `<html lang>`, `useI18n()` |
+| `i18n/locales/en.json`, `ja.json` | All copy, in i18next JSON (nested keys, `{{placeholders}}`, `_one`/`_other` plurals, `<portfolio>` tags for `<Trans>`) |
+| `i18n/index.ts` | i18next + react-i18next + browser language detector set-up; keeps `<html lang>`/title in sync; `useLocale()` |
+| `i18n/detect.ts` | Detection order (localStorage → navigator → our time-zone detector) and the storage key |
+| `i18n/i18next.d.ts` | Type-safe keys: `t()` only accepts keys that exist in en.json |
+| `i18n/detect.test.ts` | Time-zone hint, en/ja key parity, plural + interpolation rendering in both languages |
 | `lib/api.ts` | Typed API client: the only place that calls `fetch` |
 | `lib/types.ts` | TypeScript mirrors of the API schemas and SSE events |
 | `lib/metrics.ts` (+ test) | Confusion matrix, precision/recall/F1, cost, best threshold, PR curve, score histogram, cost curve, per-100 split |
@@ -181,8 +183,13 @@ The runner is a normal thread; SSE clients are asyncio coroutines. asyncio queue
 ### 2.13b The lens (`components/scan/Lens.tsx`)
 A grey, dimmed photo plus a full-colour copy scaled ×1.8 with `transform-origin` at the lens centre (that point stays fixed while the rest grows), then clipped with `clip-path: circle(18% at var(--lx) var(--ly))`. The lens path is a Lissajous curve (two sines at different speeds). Motion's `useAnimationFrame` writes `--lx/--ly` straight onto the element, so 60 fps causes zero React renders.
 
-### 2.13c Internationalisation (`src/i18n`)
-No library: two typed dictionaries in a React context. `ja` is typed `Dict`, so a missing translation fails the build. Plurals are functions (`ready: (n) => …`), so each language orders words its own way. The starting language comes from the browser's language list (that is the visitor's OS/region setting), with the Tokyo time zone as a fallback hint; an explicit toggle choice is saved in localStorage. Backend reasons arrive in English and are mapped for display (`reasonLabel`).
+### 2.13c Internationalisation (`src/i18n`, i18next)
+- **Standard stack:** `i18next` (core), `react-i18next` (`useTranslation`, `<Trans>`), `i18next-browser-languagedetector`. Copy lives in JSON per language, the format translation platforms (Crowdin, Lokalise, Phrase) import and export.
+- **Detection:** saved choice (localStorage `argus.locale`) → `navigator.languages` (the visitor's OS/region setting) → a custom `timeZone` detector (Asia/Tokyo ⇒ ja) → fallback `en`. `convertDetectedLanguage` turns `ja-JP` into `ja`.
+- **Plurals:** CLDR rules via suffixes: English `ready_one` / `ready_other` (+ `scan_zero`), Japanese only `_other`. The component passes `count`; i18next picks the form.
+- **Rich text:** `<Trans i18nKey="footer.built" components={{ portfolio: <a …/> }} />` keeps the link inside the sentence, so each language decides word order. (Tag names must not be HTML void elements: `<link>` rendered an empty anchor.)
+- **Safety nets:** typed keys (`i18next.d.ts`), a test that en.json and ja.json have the same keys (ignoring plural suffixes), and a browser check that no page renders a raw key or `{{placeholder}}`.
+- **Lists/objects:** `t('marquee', { returnObjects: true })` returns typed arrays/objects; dynamic lookups (feature names from the API) go through `lib/labels.ts`, which falls back to the raw key.
 
 ### 2.13d Studio theme by CSS-variable scope (`index.css → .studio`)
 Tailwind v4 utilities read CSS variables (`bg-ink` = `var(--color-ink)`). Redefining those variables on `.studio` re-themes every component inside the studio, with no prop drilling and no duplicate classes, while the landing page keeps the monochrome values. Data colours were checked with a colour-vision-deficiency validator (lightness band, chroma, CVD ΔE, 3:1 contrast) against the studio surface.

@@ -71,7 +71,7 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 ## Decision log
 | Decision | Why |
 |---|---|
-| Redesign: custom i18n instead of i18next | Two languages, plain typed dictionaries; the compiler enforces complete translations |
+| i18next + react-i18next + browser language detector (replaced the first hand-rolled typed dictionaries) | Industry standard: JSON locales that translation platforms understand, CLDR plurals, `<Trans>` for rich text; typed keys + a parity test keep the safety of the first version |
 | Redesign: lens scan replaces DNA helix | User found the helix unclear; the lens reads as computer vision and needs no WebGL on the studio pages |
 | Redesign: Motion + Lenis + GSAP | Motion for component/hover/route animation, Lenis for smooth scroll, GSAP ScrollTrigger only for the pinned how-it-works section |
 | Python 3.12 via uv | System Python 3.15 is too new for torch/mediapipe wheels; uv makes the pin reproducible |

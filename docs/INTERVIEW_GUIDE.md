@@ -133,7 +133,7 @@ Probability calibration; Alembic migrations; persistent storage on the Space; a 
 
 **How does the lens magnify without a canvas?** Two copies of the image. The top copy is scaled with `transform-origin` at the lens centre and clipped to a circle with `clip-path`. Position is two CSS variables written every animation frame, outside React.
 
-**How does language detection work, and why no i18n library?** The order is: a saved choice, then `navigator.languages` (the visitor's OS/region setting), then the Tokyo time zone, then English. It's a pure, unit-tested function. With two languages, typed dictionaries in a context are enough. `ja: Dict` means a missing key is a compile error.
+**How is internationalisation done?** With i18next and react-i18next, the standard in React teams. Copy lives in JSON per language, with typed keys so a typo fails the build. A unit test also fails if Japanese is missing a key. Detection runs: saved choice, then `navigator.languages` (which reflects the visitor's OS and region), then a small custom detector that treats the Tokyo time zone as a hint, then English. Plurals use CLDR rules (`_one`/`_other`; Japanese has no plural forms). Sentences with links use `<Trans>`, so translators control word order. I first wrote a hand-rolled typed-dictionary version, then migrated to i18next with a codemod, because a standard tool is what translators and other engineers already know.
 
 **Why three animation libraries?** Each does one job. Motion handles component state (hover, accordions, route changes, layout animation of the language pill). Lenis does smooth scrolling. GSAP ScrollTrigger is used only where scroll position must drive a pinned sequence. Lenis runs on GSAP's ticker so they share one clock.
 

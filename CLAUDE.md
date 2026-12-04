@@ -76,7 +76,7 @@ deploy/deploy_hf.sh <hf-username>      # only for HF PRO accounts
 
 ```
 backend/   FastAPI app (app/), pipeline checks, meta-model, scripts/, tests/
-frontend/  Vite + React + TS + Tailwind + Motion/GSAP/Lenis; copy lives in src/i18n (en.ts is the source)
+frontend/  Vite + React + TS + Tailwind + Motion/GSAP/Lenis; copy lives in src/i18n/locales/*.json via i18next (en.json is the source; add every key to ja.json too, a test enforces it)
 docs/      PLAN.md (plan + tracker), NN-*.md learning journal, INTERVIEW.md
 data/      datasets (gitignored, created by scripts)
 models/    model weights (gitignored except small shipped weights)
