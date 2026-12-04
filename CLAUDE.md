@@ -4,7 +4,7 @@ Argus is a batch image QA app. A Python computer-vision pipeline scores uploaded
 
 The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its **Phase tracker** before starting work.
 
-**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Live on Google Cloud Run: https://argusai.cloud.run (custom domain) and https://argus-576731027600.us-central1.run.app. End-of-project cleanup done (see docs/PLAN.md). Next: the user's Q&A. Deploying costs money (Cloud Build + Artifact Registry); deploy only when the user asks.
+**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Frontend on Vercel (https://argus-ai-six.vercel.app, `vercel deploy --prod` from frontend/); API on Google Cloud Run (https://argusai.cloud.run, https://argus-576731027600.us-central1.run.app). The user wants everything on free tiers. End-of-project cleanup done (see docs/PLAN.md). Next: the user's Q&A. Deploy only when the user asks; Cloud Build must stay on its free default machine.
 
 ---
 
@@ -67,7 +67,8 @@ uv run python -m scripts.hero_specimens <photos dir>   # landing-page specimens 
 # Docker & deploy (run from repo root)
 docker build -t argus:local . && docker run --rm -p 7860:7860 argus:local
 docker compose up --build              # with PostgreSQL
-deploy/deploy_cloudrun.sh argus-516708 # live deploy (gcloud auth login once)
+deploy/deploy_cloudrun.sh argus-516708 # backend deploy (gcloud auth login once)
+cd frontend && vercel deploy --prod     # frontend deploy
 deploy/deploy_hf.sh <hf-username>      # only for HF PRO accounts
 ```
 *(Update this section whenever a phase adds a command.)*

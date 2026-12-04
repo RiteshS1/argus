@@ -106,6 +106,8 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 | `hooks/useSmoothScroll.ts` | Lenis smooth scroll on GSAP's ticker (landing only, off for reduced motion) |
 | `hooks/useReducedMotion.ts` | Live `prefers-reduced-motion` value |
 | `components/scan/Lens.tsx` | The CV lens: dimmed photo + magnified circle + reticle, moved via CSS variables |
+| `components/studio/BackendGate.tsx` | Holds studio screens until the sleeping backend answers; explains the cold start (2.13f) |
+| `components/ui/StudioLink.tsx` | "Open the studio" link that pre-warms the backend on hover/focus |
 | `components/studio/StudioShell.tsx` | Studio layout: left sidebar, top bar with language toggle, animated main board, mobile drawer |
 | `components/studio/FieldNotes.tsx` | Sidebar accordion of formulas/concepts for the current screen |
 | `components/ui/*` | `Eye` (state icon), `Tip`/`Term` (tooltips), `LangToggle`, `Wordmark`, `Viewfinder`, `Marquee` |
@@ -196,6 +198,9 @@ Tailwind v4 utilities read CSS variables (`bg-ink` = `var(--color-ink)`). Redefi
 
 ### 2.13e Per-100 squares (`lib/metrics.ts → per100`)
 Largest-remainder rounding: floor every share, then hand the leftover squares to the biggest fractional parts, so the four groups always add up to exactly 100.
+
+### 2.13f Waking the free backend (`components/studio/BackendGate.tsx`, `lib/api.ts → prewarm`)
+The backend scales to zero, so its first request after idle takes about a minute. `BackendGate` wraps the studio's `<Outlet />`. It runs a React Query on `/api/health` with `retry: true` (every 2 s), and Cloud Run only answers once the lifespan has loaded every model, so one success means the studio is ready. `staleTime: Infinity` means it gates once per visit. The wake screen appears only after 700 ms, so a warm backend never flashes it, and it explains why the wait happens (free instance, models loading). `StudioLink` calls `prewarm()` on hover or focus: one fire-and-forget health request per page load, so the instance is already booting when the click lands, while an ordinary landing visit never wakes it. `API_BASE` reads `import.meta.env.VITE_API_URL`: empty in Docker and dev (same origin), the Cloud Run URL on Vercel.
 
 ### 2.14 Cost-optimal threshold (`frontend/src/lib/metrics.ts → bestThreshold`)
 `cost = false_alerts + missCost × missed`. Only thresholds equal to an observed score can change any outcome, so trying each one finds the exact optimum. Ties prefer the higher threshold (fewer flags).

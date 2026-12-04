@@ -2,8 +2,11 @@
 
 ## The big picture
 ```
-your repo ──(deploy/deploy_cloudrun.sh)──► Cloud Build builds the Dockerfile ──► Artifact Registry stores the image ──► Cloud Run runs it ──► https://argus-….run.app
+frontend/ ──(vercel deploy --prod)──► Vercel CDN (static site) ──► https://argus-ai-six.vercel.app
+                                            │ fetch / EventSource (CORS)
+your repo ──(deploy/deploy_cloudrun.sh)──► Cloud Build ──► Artifact Registry ──► Cloud Run (API + models) ──► https://argus-….run.app
 ```
+**Why two hosts:** Cloud Run scales to zero, and a cold start takes about a minute (download the ~1.5 GB image, import PyTorch/EasyOCR/MediaPipe, load the models; measured from the Cloud Run logs: 58 s to start the process + 9 s lifespan). When FastAPI also served the HTML, even the landing page waited that minute. Now the static site loads from Vercel's CDN in about a second, and only the studio needs the backend. The studio shows a "Waking up the models" screen (`BackendGate`) until `/api/health` answers, and hovering any "Open the studio" link pre-warms the backend. Both hosts stay on free tiers.
 The same Docker image runs anywhere; only the host changes. **Google Cloud Run** is the live target. It runs any container as an HTTPS service, scales to zero when idle and has a monthly free tier. **Hugging Face Spaces** was the original plan, but HF now requires a PRO subscription for Docker Spaces, so `deploy_hf.sh` stays only for PRO accounts.
 
 ## Deploy to Google Cloud Run (primary)
@@ -25,11 +28,13 @@ What it does:
 |---|---|
 | `--memory 4Gi --cpu 2` | PyTorch + EasyOCR + MediaPipe need ~2–3 GB |
 | `--max-instances 1` | The SSE event bus and SQLite live inside one process; a second instance wouldn't see the first one's batches |
-| `--min-instances 0` | Scale to zero: no cost while idle; the first request after idle cold-starts (~10–20 s) |
+| `--min-instances 0` | Scale to zero: no cost while idle; the first request after idle cold-starts (~1 min; the studio shows a wake screen) |
 | `--no-cpu-throttling` | By default Cloud Run only gives CPU *during* requests; our batch runner is a background thread and would freeze |
 | `--port 7860` | The port the container listens on (Cloud Run's default is 8080) |
 | `--timeout 3600` | Allows long-lived SSE connections |
 | `--allow-unauthenticated` | Public demo URL |
+
+**Builds are free:** the script uses Cloud Build's default machine (`e2-standard-2`), the only one covered by the 2,500 free build-minutes a month. A bigger `--machine-type` builds faster but is billed from the first minute.
 
 **Cost:** with `--no-cpu-throttling`, billing counts the time an instance is *up* (not just per request). Scale-to-zero keeps idle cost at zero; light portfolio traffic usually stays inside the free tier. The budget alert is the safety net.
 
@@ -82,6 +87,12 @@ docker compose up --build                     # same app, but on PostgreSQL
 | `ARGUS_AUDIT_FRACTION` | `0.10` | share of unflagged images sent to review |
 | `ARGUS_MAX_BATCH_FILES` | `100` | upload limit |
 | `ARGUS_DATA_DIR`, `ARGUS_META_DIR` | repo paths | where uploads/DB and meta-models live |
+| `ARGUS_CORS_ORIGINS` | empty (same origin only) | comma-separated frontend origins allowed to call the API; the deploy script sets the Vercel URL |
+| `VITE_API_URL` (frontend, Vercel env) | empty (same origin) | the backend's URL, baked in at build time |
+
+## Deploy the frontend to Vercel
+One time (done): `vercel login`, then in `frontend/`: `vercel project add argus-ai`, `vercel link --project argus-ai`, `vercel env add VITE_API_URL production` (value: the Cloud Run URL).
+Each release, from `frontend/`: `vercel deploy --prod`. `vercel.json` sets the Vite build output (`dist/`) and the SPA fallback (every path → `index.html`, so `/app/...` survives a refresh). The Docker image still serves the frontend too, so the run.app URL keeps working on its own.
 
 ## Known limitations of the free Space
 - **Ephemeral disk:** uploads, reviews and retrained models reset on restart; the seed models and demo batches are rebuilt automatically. For persistence, attach HF persistent storage and set `ARGUS_DATA_DIR`/`ARGUS_META_DIR` to `/data/...`, or point `ARGUS_DATABASE_URL` at a hosted Postgres (e.g. Neon).

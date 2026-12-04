@@ -141,6 +141,8 @@ Probability calibration; Alembic migrations; persistent storage on the Space; a 
 
 **How did you make the metrics readable for non-ML people?** The same (score, label) pairs are shown four ways: sentences led by numbers ("25 real problems slip through"), 100 coloured squares, a mirrored histogram showing how well the score separates good from bad, and the cost curve whose minimum is the suggested threshold. Colours always mean the same outcome, and they were checked for colour-blind separation.
 
+**Why is the frontend on Vercel and the API on Cloud Run?** To stay free without a slow first visit. Cloud Run scales to zero, so after idle the first request boots the container: about a minute, measured from the logs (58 s to download the image and import PyTorch, EasyOCR and MediaPipe, plus 9 s to load the models). When FastAPI also served the HTML, even the landing page waited that long. Keeping one instance warm would cost about $100 a month. So the static site moved to Vercel's CDN, which loads in about a second, and only the studio needs the backend. The studio gates on `/api/health` and says honestly what's happening: a free instance is waking and loading models. Hovering "Open the studio" pre-warms it. The cost is one CORS allow-list (`ARGUS_CORS_ORIGINS`) and a build-time `VITE_API_URL`. Builds use Cloud Build's free default machine.
+
 ## 5. Questions to ask *them*
 - How do you currently decide the threshold between false alerts and missed cases, and who owns that decision?
 - How are human review labels fed back into your models, and how do you handle reviewer disagreement?
