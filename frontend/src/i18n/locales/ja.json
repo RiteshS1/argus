@@ -23,7 +23,6 @@
     "secondary": "仕組みを見る",
     "figure": "図 1",
     "caption": "4 枚の写真を 1 回でスキャン。エッジはブラウザ上で動く Sobel フィルタです。ランドマーク、検出枠、ヒートマップ、スコアは、この写真そのものに Argus のモデルを実行した結果です。写真にカーソルを合わせると、機械の視点のまま止まります。",
-    "credit": "ポートレート：Unsplash。コンクリート：Özgenel（2018）。",
     "machine": "機械の視点",
     "pass": "通過",
     "flag": "フラグ",
@@ -235,7 +234,7 @@
     "source": "ソース",
     "sourceCode": "GitHub のコード",
     "docs": "作り方のドキュメント",
-    "credits": "データ：Özgenel（2018, CC BY 4.0）、Labeled Faces in the Wild、MediaPipe Face Landmarker。ヒーローのポートレート：Unsplash。",
+    "credits": "データ：Özgenel（2018, CC BY 4.0）、Labeled Faces in the Wild、MediaPipe Face Landmarker。",
     "built": "ラーメンとチャイを燃料に、<portfolio>riteshh</portfolio> が制作"
   },
   "pipeline": {

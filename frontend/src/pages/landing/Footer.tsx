@@ -53,7 +53,10 @@ export function Footer() {
         </nav>
       </div>
 
-      <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-8">
+      {/* relative z-10: the giant wordmark below has a line height under 1, so its
+          glyphs overflow upward and would otherwise sit on top of (and swallow
+          clicks on) this row, including the portfolio link. */}
+      <div className="relative z-10 mx-auto w-full max-w-[90rem] px-4 sm:px-8">
         <div className="flex flex-col gap-3 border-t border-rule py-5 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p className="text-mist">{t('footer.credits')}</p>
           <p className="text-paper/80">

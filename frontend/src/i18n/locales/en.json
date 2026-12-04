@@ -23,7 +23,6 @@
     "secondary": "See how it works",
     "figure": "Fig. 1",
     "caption": "Four photos, one scan. The edges are a Sobel filter running in your browser. Landmarks, boxes, heatmap and scores come from Argus’s own models, run on these exact photos. Hover a photo to hold the machine view.",
-    "credit": "Portraits: Unsplash. Concrete: Özgenel (2018).",
     "machine": "machine view",
     "pass": "Pass",
     "flag": "Flag",
@@ -235,7 +234,7 @@
     "source": "Source",
     "sourceCode": "Code on GitHub",
     "docs": "How it is built",
-    "credits": "Data: Özgenel (2018, CC BY 4.0), Labeled Faces in the Wild, MediaPipe Face Landmarker. Hero portraits: Unsplash.",
+    "credits": "Data: Özgenel (2018, CC BY 4.0), Labeled Faces in the Wild, MediaPipe Face Landmarker.",
     "built": "Built with Ramen and Chai by <portfolio>riteshh</portfolio>"
   },
   "pipeline": {

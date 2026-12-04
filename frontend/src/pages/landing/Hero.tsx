@@ -58,7 +58,7 @@ export function Hero() {
           <figcaption className="mt-6 grid gap-2 border-t border-rule pt-4 text-sm text-mist sm:grid-cols-[6rem_1fr]">
             <span className="font-mono text-paper">{t('hero.figure')}</span>
             <span className="max-w-3xl">
-              {t('hero.caption')} <span className="text-mist/70">{t('hero.credit')}</span>
+              {t('hero.caption')}
             </span>
           </figcaption>
         </motion.figure>
