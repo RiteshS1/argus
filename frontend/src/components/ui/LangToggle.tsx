@@ -1,0 +1,33 @@
+import { motion } from 'motion/react'
+
+import { useI18n } from '../../i18n'
+import { LOCALES } from '../../i18n/detect'
+
+const SHORT = { en: 'EN', ja: '日本語' } as const
+
+/**
+ * EN / 日本語 switch. A segmented control: the amber block slides to the
+ * active language (shared `layoutId` lets Motion animate between buttons).
+ */
+export function LangToggle() {
+  const { locale, setLocale, t } = useI18n()
+  return (
+    <div role="group" aria-label={t.common.switchLanguage} className="flex border border-paper/60 text-sm">
+      {LOCALES.map((l) => (
+        <button
+          key={l}
+          type="button"
+          lang={l}
+          onClick={() => setLocale(l)}
+          aria-pressed={locale === l}
+          className={`relative px-3 py-1 transition-colors ${locale === l ? 'text-ink' : 'text-paper hover:text-amber'}`}
+        >
+          {locale === l && (
+            <motion.span layoutId="lang-pill" className="absolute inset-0 bg-amber" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
+          )}
+          <span className="relative">{SHORT[l]}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
