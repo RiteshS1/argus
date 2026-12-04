@@ -8,8 +8,12 @@ with different config and no code changes.
 """
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/app/config.py → parents[2] is the repo root (argus/).
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -22,6 +26,17 @@ class Settings(BaseSettings):
     # All API routes live under one prefix so the frontend can proxy `/api`
     # in dev, and the same server can serve the built React app at `/` in prod.
     api_prefix: str = "/api"
+
+    # ── Filesystem layout ────────────────────────────────────────────────
+    # data/   = datasets, synthetic images, uploads, SQLite DB (gitignored)
+    # models/ = model weights (downloaded or trained)
+    data_dir: Path = REPO_ROOT / "data"
+    models_dir: Path = REPO_ROOT / "models"
+
+    @property
+    def uploads_dir(self) -> Path:
+        """Where uploaded batch images are stored, one sub-folder per batch."""
+        return self.data_dir / "uploads"
 
 
 @lru_cache
