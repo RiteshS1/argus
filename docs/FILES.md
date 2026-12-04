@@ -116,7 +116,7 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 | `pages/landing/*` | `LandingPage` = Nav, Hero (+ Specimens), Myth, HowItWorks (+ StepVisual), Concepts, Faq, Footer, ScrubText |
 | `pages/UploadPage.tsx` | Studio home: profile, dropzone, demo, recent batches |
 | `pages/ScanPage.tsx` | Live scan: lens, stage rail, contact sheet |
-| `pages/ReviewPage.tsx` | Keyboard-first review queue |
+| `pages/ReviewPage.tsx` | Keyboard-first review queue: keyboard guide (J/K/H, C/F for flagged, M/O for audit), a hint under each verdict, a "saved as label N, jumped to #X" confirmation, legends for boxes/heatmap/filmstrip |
 | `pages/MetricsPage.tsx` | Plain-words summary, sliders, 100-square chart, score histogram, cost curve, confusion matrix, PR curve, versions (with Δ vs baseline), retrain |
 | `components/charts/MetricsCharts.tsx` | `PlainSummary`, `UnitChart`, `ScoreHistogram`, `CostCurve` (plain SVG/HTML, hover tooltips) |
 | `pages/PipelinePage.tsx` | "How it flows": clickable flowchart from upload to retrain, with live counts from the latest batch, the decision diamonds and the label table |

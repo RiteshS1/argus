@@ -523,13 +523,52 @@
     "driversTip": "SHAP values: how much each measurement pushed this photo’s score up (toward issue) or down (toward fine).",
     "towardIssue": "toward issue",
     "towardFine": "toward fine",
-    "keys": "J / K next, previous",
     "complete": "Queue complete. Your decisions are now training data.",
     "toMetrics": "Retrain in the metrics lab",
     "queue": "Review queue",
     "reviewed": "Reviewed",
-    "heatmapOn": "H heatmap on",
-    "heatmapOff": "H heatmap off"
+    "heatmapOn": "on",
+    "heatmapOff": "off",
+    "position": "Photo #{{pos}}, {{index}} of {{total}} in the queue",
+    "keyboardTitle": "Keyboard shortcuts",
+    "keyboardIntro": "Every action has a key, so a reviewer can get through hundreds of photos without the mouse.",
+    "keyHelp": {
+      "j": "Next photo in the queue",
+      "k": "Previous photo",
+      "h": "Show or hide the heatmap (crack photos only)",
+      "c": "Confirmed issue: the model is right, there is a real problem",
+      "f": "False alert: the model is wrong, the photo is fine",
+      "m": "Missed issue: not flagged, yet there is a real problem",
+      "o": "Looks fine: not flagged, and rightly so"
+    },
+    "keysNavigate": "Move around",
+    "keysFlagged": "Decide on a flagged photo",
+    "keysAudit": "Decide on an audit sample",
+    "afterDecision": "After C, F, M or O your answer is saved as a training label and the queue jumps to the next photo you have not reviewed yet. Use J and K to go back and change an answer.",
+    "hints": {
+      "confirmed": "Yes, a real problem. Saved as label 1.",
+      "false_alert": "No, the photo is fine. Saved as label 0.",
+      "missed": "A problem the model missed. Saved as label 1.",
+      "ok": "Fine, correctly passed. Saved as label 0."
+    },
+    "saved": "Saved #{{pos}} as “{{decision}}” (label {{label}}).",
+    "savedNext": "Jumped to #{{pos}}, the next photo to review.",
+    "savedDone": "That was the last photo left to review.",
+    "legendTitle": "On the photo",
+    "legend": {
+      "heatmap": "Heatmap: where the crack network looked; brighter areas mattered more",
+      "face": "Face found",
+      "text": "Text found (e.g. the timestamp)",
+      "crack": "Crack area"
+    },
+    "stripTitle": "Queue: click a photo to jump to it",
+    "stripLegend": {
+      "flagged": "flagged by the model",
+      "audit": "audit sample",
+      "reviewed": "already reviewed (dimmed)"
+    },
+    "axisFine": "← toward fine",
+    "axisIssue": "toward issue →"
   },
   "decisions": {
     "confirmed": "Confirmed issue",
