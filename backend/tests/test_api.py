@@ -96,3 +96,17 @@ def test_threshold_validation(client: TestClient) -> None:
     assert client.put("/api/meta/portrait/threshold", json={"threshold": 1.5}).status_code == 422
     ok = client.put("/api/meta/portrait/threshold", json={"threshold": 0.4})
     assert ok.json()["threshold"] == 0.4
+
+
+def test_cors_allows_only_configured_origins(tmp_path: Path) -> None:
+    """A separately hosted frontend may call the API; other sites get no CORS grant."""
+    allowed = "https://argus.example"
+    settings = Settings(data_dir=tmp_path, frontend_dir=tmp_path / "none", cors_origins=allowed)
+    # No `with`: the lifespan (model loading) is skipped; /health needs none.
+    client = TestClient(create_app(settings))
+
+    ok = client.get("/api/health", headers={"Origin": allowed})
+    assert ok.headers.get("access-control-allow-origin") == allowed
+
+    other = client.get("/api/health", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in other.headers

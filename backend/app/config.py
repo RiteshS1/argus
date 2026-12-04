@@ -51,6 +51,16 @@ class Settings(BaseSettings):
     # be measured.
     audit_fraction: float = 0.10
 
+    # ── Cross-origin access ──────────────────────────────────────────────
+    # Comma-separated origins allowed to call the API from a browser, e.g.
+    # ARGUS_CORS_ORIGINS=https://argus-ai.vercel.app when the frontend is
+    # hosted separately (Vercel). Empty → same-origin only (Docker, dev proxy).
+    cors_origins: str = ""
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
     @property
     def uploads_dir(self) -> Path:
         """Where uploaded batch images are stored, one sub-folder per batch."""
