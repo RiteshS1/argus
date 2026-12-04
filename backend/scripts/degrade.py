@@ -44,8 +44,14 @@ def underexpose(img: Image, s: float) -> Image:
 
 
 def overexpose(img: Image, s: float) -> Image:
-    """Too bright: gain up to 3.5×, so highlights clip to pure white."""
-    return np.clip(img.astype(np.float32) * (1.0 + 2.5 * s) + 40 * s, 0, 255).astype(np.uint8)
+    """Too bright: blend each pixel toward white by up to 90%.
+
+    A blend (rather than a multiplicative gain) behaves the same on dark and
+    already-bright scenes. A gain would saturate bright concrete to pure white
+    even at low severity, which would make the label lie.
+    """
+    f = img.astype(np.float32)
+    return np.clip(f + (255.0 - f) * (0.9 * s), 0, 255).astype(np.uint8)
 
 
 def add_noise(img: Image, s: float, rng: np.random.Generator) -> Image:
