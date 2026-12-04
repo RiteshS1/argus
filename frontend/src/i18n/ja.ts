@@ -24,11 +24,22 @@ const ja: Dict = {
     body: 'Argus は写真のバッチを一枚ずつ調べ、ブレ、露出の失敗、目つぶり、ひび割れ、撮影日時の欠落を見つけます。人の確認が必要な写真だけを知らせ、あなたの判断から学び続けます。',
     primary: 'デモを試す',
     secondary: '仕組みを見る',
-    hint: 'カーソルを動かしてみてください。見ています。',
-    sceneLabel: 'カーソルを追いかける百の目でできた球体',
+    figure: '図 1',
+    caption:
+      '4 枚の写真を 1 回でスキャン。エッジはブラウザ上で動く Sobel フィルタです。ランドマーク、検出枠、ヒートマップ、スコアは、この写真そのものに Argus のモデルを実行した結果です。写真にカーソルを合わせると、機械の視点のまま止まります。',
+    credit: 'ポートレート：Unsplash。コンクリート：Özgenel（2018）。',
+    machine: '機械の視点',
+    pass: '通過',
+    flag: 'フラグ',
+    notes: {
+      portrait: '顔がフレームに触れていますが、目は開いていて鮮明。すべてを総合して、モデルは通過と判断。',
+      cut: '暗がりに顔の半分。ボケ、露出不足、顔を検出できず。',
+      blur: '通過したが、実はボケている。本物の見逃しです。だからこそ通過した写真の 10 枚に 1 枚は人が確認します。',
+      crack: 'ひび割れを検出。撮影日時は端で切れています。',
+    },
   },
 
-  marquee: ['OpenCV', 'MediaPipe', 'EasyOCR', 'PyTorch', 'Grad-CAM', 'LightGBM', 'SHAP', '人による確認', 'FastAPI', 'React Three Fiber'],
+  marquee: ['OpenCV', 'MediaPipe', 'EasyOCR', 'PyTorch', 'Grad-CAM', 'LightGBM', 'SHAP', '人による確認', 'FastAPI', 'Sobel'],
 
   myth: {
     title: '決して眠りきらない番人の名を持つ。',
@@ -191,7 +202,7 @@ const ja: Dict = {
     source: 'ソース',
     sourceCode: 'GitHub のコード',
     docs: '作り方のドキュメント',
-    credits: 'データ：Özgenel（2018, CC BY 4.0）、Labeled Faces in the Wild、MediaPipe Face Landmarker。',
+    credits: 'データ：Özgenel（2018, CC BY 4.0）、Labeled Faces in the Wild、MediaPipe Face Landmarker。ヒーローのポートレート：Unsplash。',
     builtBefore: 'ラーメンとチャイを燃料に、',
     builtAfter: ' が制作',
   },

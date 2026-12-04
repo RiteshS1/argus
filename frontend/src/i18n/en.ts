@@ -25,11 +25,22 @@ const en = {
     body: 'Argus checks a batch of photos for blur, bad light, closed eyes, cracks and missing timestamps. It flags the ones that need a person, and it learns from every call you make.',
     primary: 'Try the demo',
     secondary: 'See how it works',
-    hint: 'Move your cursor. They are watching.',
-    sceneLabel: 'A sphere of one hundred eyes that follow your cursor',
+    figure: 'Fig. 1',
+    caption:
+      'Four photos, one scan. The edges are a Sobel filter running in your browser. Landmarks, boxes, heatmap and scores come from Argus’s own models, run on these exact photos. Hover a photo to hold the machine view.',
+    credit: 'Portraits: Unsplash. Concrete: Özgenel (2018).',
+    machine: 'machine view',
+    pass: 'Pass',
+    flag: 'Flag',
+    notes: {
+      portrait: 'The face touches the frame, but the eyes are open and the photo is sharp. Weighing everything, the model passes it.',
+      cut: 'Half a face in the dark. Too soft, too dark, no face found.',
+      blur: 'Passed, yet the photo is soft. A real miss: the reason one in ten passes still goes to a person.',
+      crack: 'Crack found, and the timestamp is cut off at the edge.',
+    } as Record<string, string>,
   },
 
-  marquee: ['OpenCV', 'MediaPipe', 'EasyOCR', 'PyTorch', 'Grad-CAM', 'LightGBM', 'SHAP', 'Human review', 'FastAPI', 'React Three Fiber'],
+  marquee: ['OpenCV', 'MediaPipe', 'EasyOCR', 'PyTorch', 'Grad-CAM', 'LightGBM', 'SHAP', 'Human review', 'FastAPI', 'Sobel'],
 
   myth: {
     title: 'Named after the watchman who never fully slept.',
@@ -192,7 +203,7 @@ const en = {
     source: 'Source',
     sourceCode: 'Code on GitHub',
     docs: 'How it is built',
-    credits: 'Data: Özgenel (2018, CC BY 4.0), Labeled Faces in the Wild, MediaPipe Face Landmarker.',
+    credits: 'Data: Özgenel (2018, CC BY 4.0), Labeled Faces in the Wild, MediaPipe Face Landmarker. Hero portraits: Unsplash.',
     builtBefore: 'Built with Ramen and Chai by ',
     builtAfter: '',
   },
