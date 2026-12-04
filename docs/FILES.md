@@ -99,11 +99,10 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 | `lib/labels.ts` | Picks the translated name for features/stages/reasons, falls back to the raw key |
 | `lib/text.ts` (+ test) | Splits text into words (English) or phrases/characters (Japanese) for reveal animations |
 | `lib/gsap.ts` | Registers GSAP plugins once (ScrollTrigger, useGSAP) |
+| `lib/sobel.ts` (+ test) | Sobel edge detection + RGBA→grey, used live on the hero photos |
 | `hooks/useBatchEvents.ts` | Opens the EventSource and feeds the reducer |
 | `hooks/useSmoothScroll.ts` | Lenis smooth scroll on GSAP's ticker (landing only, off for reduced motion) |
-| `hooks/useInView.ts` | IntersectionObserver; pauses the 3D loop off-screen |
 | `hooks/useReducedMotion.ts` | Live `prefers-reduced-motion` value |
-| `components/three/EyeSphere.tsx` | Hero: 100 eyes in one InstancedMesh that follow the cursor and blink (lazy chunk) |
 | `components/scan/Lens.tsx` | The CV lens: dimmed photo + magnified circle + reticle, moved via CSS variables |
 | `components/studio/StudioShell.tsx` | Studio layout: left sidebar, top bar with language toggle, animated main board, mobile drawer |
 | `components/studio/FieldNotes.tsx` | Sidebar accordion of formulas/concepts for the current screen |
@@ -112,13 +111,13 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 | `components/ShapBars.tsx` | Diverging "why this score" bars |
 | `components/PRCurve.tsx` | Precision–recall curve in plain SVG |
 | `components/ConfusionMatrix.tsx` | 2×2 matrix with business names |
-| `pages/landing/*` | `LandingPage` = Nav, Hero, Myth, HowItWorks (+ StepVisual), Concepts, Faq, Footer, ScrubText |
+| `pages/landing/*` | `LandingPage` = Nav, Hero (+ Specimens), Myth, HowItWorks (+ StepVisual), Concepts, Faq, Footer, ScrubText |
 | `pages/UploadPage.tsx` | Studio home: profile, dropzone, demo, recent batches |
 | `pages/ScanPage.tsx` | Live scan: lens, stage rail, contact sheet |
 | `pages/ReviewPage.tsx` | Keyboard-first review queue |
 | `pages/MetricsPage.tsx` | Threshold/cost sliders, metrics, model versions, retrain |
 | `pages/LegacyRedirect.tsx` | Sends pre-redesign URLs (`/batches/…`) to `/app/…` |
-| `public/demo/crack.jpg` | One inspection demo photo used by the landing-page illustrations |
+| `public/specimens/*` | Hero photos (greyscale, 4:5) + `specimens.json` with real landmarks/boxes/scores, written by `backend/scripts/hero_specimens.py` |
 
 *Unused leftovers (`App.tsx`, `App.css`, `assets/`, `public/icons.svg`, `frontend/README.md`, and the pre-redesign `components/Layout.tsx`) are kept until the final cleanup, per your instruction.*
 
@@ -171,12 +170,11 @@ The runner is a normal thread; SSE clients are asyncio coroutines. asyncio queue
 ### 2.12 The scan reducer (`frontend/src/lib/scan.ts`)
 `(state, event) → state` with no side effects. Replaying the same events always rebuilds the same picture. That's why a reconnect works (the server replays history and the hook resets on `batch_start`), and why it's unit-testable without a browser.
 
-### 2.13 The hundred-eye sphere (`EyeSphere.tsx`)
-- **Placement:** a golden-angle (Fibonacci) spiral spreads 100 points evenly on a sphere: `y = 1 − 2(i+½)/n`, angle `i·π(3−√5)`.
-- **One draw call:** all eyes are one `InstancedMesh`; each frame only 100 matrices change. The eyeball needs no texture: vertices are coloured by their `z` (front cap = pupil, ring = iris, rest = sclera).
-- **Gaze:** `look = normalize(normalize(cursor − eye) + outward normal)`, then `quaternion.setFromUnitVectors(+z, look)`. Mixing in the normal stops far-side eyes from staring through the sphere.
-- **Lids:** a blink is a squash of the eye's local Y scale; a rotating window of 9 "sleeping" eyes stays shut (the myth: never all asleep).
-- **Cost control:** refs hold per-frame state (no React re-renders), the scene is a lazy chunk, and `frameloop="never"` when the hero is off-screen.
+### 2.13 The hero specimens (`pages/landing/Specimens.tsx`, `scripts/hero_specimens.py`)
+- **Nothing is hand-drawn.** An offline script runs the live pipeline (same checks, shipped v1 meta-models) on four photos and exports landmarks, boxes, measurements, reasons, P(issue) and the Grad-CAM heatmap as JSON/PNG. One result is a genuine miss (a soft portrait scored 0.10): the page uses it to explain the audit sample.
+- **Real CV in the browser:** each photo is drawn to a canvas, converted to grey, and run through a Sobel filter (`lib/sobel.ts`: `Gx`, `Gy` 3×3 kernels, magnitude `√(Gx²+Gy²)`, normalised and gamma-lifted).
+- **One number animates everything:** `--p` (scan progress) is written on the strip each frame. Each panel computes its reveal in CSS: `--r: clamp(0, calc(var(--p) * 4 - i), 1)`, used by `clip-path: inset(0 calc((1 - var(--r)) * 100%) 0 0)`. Hover sets `--r: 1 !important` to hold the machine view. No React re-renders.
+- **Aspect ratio matters:** the script centre-crops every photo to 4:5, so overlays stored in 0–1 coordinates line up exactly with the image.
 
 ### 2.13b The lens (`components/scan/Lens.tsx`)
 A grey, dimmed photo plus a full-colour copy scaled ×1.8 with `transform-origin` at the lens centre (that point stays fixed while the rest grows), then clipped with `clip-path: circle(18% at var(--lx) var(--ly))`. The lens path is a Lissajous curve (two sines at different speeds). Motion's `useAnimationFrame` writes `--lx/--ly` straight onto the element, so 60 fps causes zero React renders.

@@ -95,11 +95,13 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 - IAM change (approved by user): `roles/cloudbuild.builds.builder` granted to the default compute service account, so Cloud Build can read sources and push images.
 
 ## Frontend redesign (Dec 2026, after user feedback)
-Landing page at `/` (hero with 100-eye sphere, myth, how it works, concepts, FAQ, studio footer), studio at `/app` with a left sidebar of field notes, lens-based scan instead of the DNA helix, EN/日本語 with auto-detection, Motion + Lenis + GSAP ScrollTrigger. Palette: black, cream, amber, red-orange (graded after ltid-landing).
+Landing page at `/` (hero with a live scan over four real photos, myth, how it works, concepts, FAQ, studio footer), studio at `/app` with a left sidebar of field notes, lens-based scan instead of the DNA helix, EN/日本語 with auto-detection, Motion + Lenis + GSAP ScrollTrigger. Second pass (user feedback): strictly black, white and greys on the landing page; colour only for flag/pass data in the studio; the 3D eye sphere was removed.
 
 ## End-of-project cleanup (awaiting user approval; nothing deleted yet)
 - Unused Vite boilerplate: `frontend/src/App.tsx`, `App.css`, `src/assets/`, `public/icons.svg`, `frontend/README.md`
 - Pre-redesign `frontend/src/components/Layout.tsx` (replaced by `StudioShell`)
+- Now-unused 3D dependencies: `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three`
+- Optional: code-split the landing page and the studio into separate chunks
 - Optional: Japanese font CSS is ~180 kB gzipped (many unicode-range blocks); could subset or load only when `lang=ja`
 - Unused dependency: `shap` (replaced by LightGBM's built-in TreeSHAP)
 - Empty Docker volume `argus_uploads` left by the first compose test (root-owned; replaced by `argus_appdata`). Stopped test containers `argus-verify` and the `argus` compose project.

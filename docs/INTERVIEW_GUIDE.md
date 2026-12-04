@@ -127,7 +127,9 @@ Probability calibration; Alembic migrations; persistent storage on the Space; a 
 ---
 
 ## 4b. Frontend questions (after the redesign)
-**How do you render 100 animated 3D eyes smoothly?** One `InstancedMesh` (one draw call), per-frame state in refs so React never re-renders, scratch vectors reused to avoid garbage collection, a lazy-loaded chunk, and the render loop paused when the hero is off-screen.
+**What is the hero actually showing?** Four real photos and Argus's real output on them. An offline script runs the production pipeline and exports landmarks, boxes, scores and the Grad-CAM heatmap. The edge maps are a Sobel filter I wrote, running in the browser on a canvas. One photo is a real miss (a blurry portrait the model passed), which explains the audit sample better than a perfect demo would.
+
+**How is the scan animated cheaply?** One CSS variable (`--p`, 0–1) is written per frame outside React. Each panel derives its own reveal with `clamp(0, calc(var(--p) * 4 - index), 1)` and uses it in a `clip-path`, so the browser does the rest. Hover overrides it with `!important` to hold the view.
 
 **How does the lens magnify without a canvas?** Two copies of the image. The top copy is scaled with `transform-origin` at the lens centre and clipped to a circle with `clip-path`. Position is two CSS variables written every animation frame, outside React.
 

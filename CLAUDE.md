@@ -62,6 +62,7 @@ npm run build && npm run lint
 # Data & models (run from backend/, in order; only to rebuild from scratch)
 uv run python -m scripts.download_data && uv run python -m scripts.make_synthetic
 uv run python -m scripts.train_crack && uv run python -m scripts.seed_meta
+uv run python -m scripts.hero_specimens <photos dir>   # landing-page specimens → frontend/public/specimens
 
 # Docker & deploy (run from repo root)
 docker build -t argus:local . && docker run --rm -p 7860:7860 argus:local
@@ -75,7 +76,7 @@ deploy/deploy_hf.sh <hf-username>      # only for HF PRO accounts
 
 ```
 backend/   FastAPI app (app/), pipeline checks, meta-model, scripts/, tests/
-frontend/  Vite + React + TS + Tailwind + R3F + Motion/GSAP/Lenis; copy lives in src/i18n (en.ts is the source)
+frontend/  Vite + React + TS + Tailwind + Motion/GSAP/Lenis; copy lives in src/i18n (en.ts is the source)
 docs/      PLAN.md (plan + tracker), NN-*.md learning journal, INTERVIEW.md
 data/      datasets (gitignored, created by scripts)
 models/    model weights (gitignored except small shipped weights)
