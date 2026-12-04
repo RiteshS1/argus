@@ -87,7 +87,7 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 | File | Purpose |
 |---|---|
 | `main.tsx` | Fonts, CSS, i18next initialisation, React Query client, router |
-| `router.tsx` | URL → page; studio routes declare their sidebar notes in `handle.notes`; old URLs redirect |
+| `router.tsx` | URL → page (each page code-split with `lazy`); studio routes declare their sidebar notes in `handle.notes`; old URLs redirect |
 | `index.css` | Design tokens: monochrome for the landing page, a `.studio` scope that redefines them (soft blue-black, blue accent, validated data colours); buttons, grain, flowchart dash animation |
 | `i18n/locales/en.json`, `ja.json` | All copy, in i18next JSON (nested keys, `{{placeholders}}`, `_one`/`_other` plurals, `<portfolio>` tags for `<Trans>`) |
 | `i18n/index.ts` | i18next + react-i18next + browser language detector set-up; keeps `<html lang>`/title in sync; `useLocale()` |
@@ -123,7 +123,7 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 | `pages/LegacyRedirect.tsx` | Sends pre-redesign URLs (`/batches/…`) to `/app/…` |
 | `public/specimens/*` | Hero photos (greyscale, 4:5) + `specimens.json` with real landmarks/boxes/scores, written by `backend/scripts/hero_specimens.py` |
 
-*Unused leftovers (`App.tsx`, `App.css`, `assets/`, `public/icons.svg`, `frontend/README.md`, and the pre-redesign `components/Layout.tsx`) are kept until the final cleanup, per your instruction.*
+*Every page is a lazily loaded chunk (`router.tsx` uses React Router `lazy`), so the landing page and the studio download independently.*
 
 ---
 

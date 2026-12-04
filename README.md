@@ -1,6 +1,6 @@
 # Argus
 
-**🔗 Live demo: https://argus-576731027600.us-central1.run.app** (click *Try the demo*; the first visit after idle takes ~15 s to wake up)
+**🔗 Live: https://argusai.cloud.run** (also https://argus-576731027600.us-central1.run.app). Open the studio and click *Try the demo*; the first visit after idle takes ~15 s to wake up. English / 日本語.
 
 **Batch vision QA with a human in the loop.** Upload a batch of photos and a computer-vision pipeline scores each one. A LightGBM meta-model decides which need a human, reviewers confirm or reject the flags (plus a random audit sample), and every decision retrains the model. A metrics lab shows the trade-off between **false alerts** and **missed cases** and recommends the lowest-cost threshold.
 

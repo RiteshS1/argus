@@ -4,7 +4,7 @@ Argus is a batch image QA app. A Python computer-vision pipeline scores uploaded
 
 The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its **Phase tracker** before starting work.
 
-**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Live on Google Cloud Run: https://argus-576731027600.us-central1.run.app. Redeployed with the redesign (revision argus-00002). Next: Q&A → approved cleanup (list in docs/PLAN.md).
+**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Live on Google Cloud Run: https://argusai.cloud.run (custom domain) and https://argus-576731027600.us-central1.run.app. End-of-project cleanup done (see docs/PLAN.md). Next: the user's Q&A. Deploying costs money (Cloud Build + Artifact Registry); deploy only when the user asks.
 
 ---
 
@@ -15,7 +15,7 @@ The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its 
 - **Stay inside this repo.** Allowed outside it: package caches (uv, npm), model/dataset caches, Claude memory, and anything else clearly relevant to the project. Never touch other projects.
 - **Work phase by phase, in order.** Each phase must be verified (tests pass, it runs) before the next starts.
 - **Current mode (user's request):** build all phases continuously without pausing for walkthroughs. Keep `docs/FILES.md` (file map + complex blocks) and `docs/INTERVIEW_GUIDE.md` updated as code lands. When the app is deploy-ready, tell the user; they read the docs, then we do a Q&A.
-- **Deferred to the very end:** deleting unused boilerplate and the cleanup/optimisation pass, both only with the user's approval.
+- **Cleanup:** the end-of-project cleanup is done; any further deletion still needs the user's approval.
 - **Small, clean commits.** One logical change per commit, using [Conventional Commits](https://www.conventionalcommits.org) (`feat(backend): …`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`). Push after each phase. Never force-push or rewrite history without asking.
 - The user must be able to **explain every line in an interview**. Prefer clear code over clever code.
 

@@ -18,7 +18,7 @@ Build a portfolio-grade **AI engineering** project that shows computer vision, c
 
 ## Architecture
 ```
-React (Vite · TS · Tailwind · React Three Fiber)
+React (Vite · TS · Tailwind · Motion · GSAP · Lenis · i18next)
         │  REST + SSE (/api/…)
         ▼
 FastAPI ── lifespan loads models once
@@ -97,12 +97,10 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 ## Frontend redesign (Dec 2026, after user feedback)
 Landing page at `/` (hero with a live scan over four real photos, myth, how it works, concepts, FAQ, studio footer), studio at `/app` with a left sidebar of field notes, lens-based scan instead of the DNA helix, EN/日本語 with auto-detection, Motion + Lenis + GSAP ScrollTrigger. Second pass (user feedback): strictly black, white and greys on the landing page; colour only for flag/pass data in the studio; the 3D eye sphere was removed. Third pass: the studio got its own softer colour theme, a "How it flows" flowchart page, and a more readable metrics lab (plain-words summary, 100-square chart, score histogram, cost curve, Δ vs baseline).
 
-## End-of-project cleanup (awaiting user approval; nothing deleted yet)
-- Unused Vite boilerplate: `frontend/src/App.tsx`, `App.css`, `src/assets/`, `public/icons.svg`, `frontend/README.md`
-- Pre-redesign `frontend/src/components/Layout.tsx` (replaced by `StudioShell`)
-- Now-unused 3D dependencies: `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three`
-- Optional: code-split the landing page and the studio into separate chunks
-- Optional: Japanese font CSS is ~180 kB gzipped (many unicode-range blocks); could subset or load only when `lang=ja`
-- Unused dependency: `shap` (replaced by LightGBM's built-in TreeSHAP)
-- Empty Docker volume `argus_uploads` left by the first compose test (root-owned; replaced by `argus_appdata`). Stopped test containers `argus-verify` and the `argus` compose project.
-- `docs/` per-phase files 01–07 were consolidated into FILES.md / INTERVIEW_GUIDE.md / DEPLOYMENT.md (continuous-build mode)
+## End-of-project cleanup (done, approved by the user on 2026-12-04)
+- Deleted Vite boilerplate (`App.tsx`, `App.css`, `src/assets/`, `public/icons.svg`, `frontend/README.md`) and the pre-redesign `components/Layout.tsx`; replaced the default Vite favicon with the Argus eye.
+- Removed unused dependencies: `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three`, `@fontsource/chakra-petch` (frontend) and `shap` (backend; LightGBM's built-in TreeSHAP is used).
+- Code-split every page with React Router `lazy` routes: the entry chunk went from ~858 kB to ~464 kB (149 kB gzipped).
+- Removed local Docker leftovers (test containers, three test images, the compose volumes).
+- Stopped all local dev/preview servers.
+- Still optional: Japanese font CSS is ~180 kB gzipped (many unicode-range blocks); could load only when `lang=ja`. Old images in Artifact Registry (~1.46 GB each, ~$0.15/month each) can be pruned with a cleanup policy.
