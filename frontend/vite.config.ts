@@ -6,9 +6,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // three.js lives in the lazily loaded Scan page chunk (~950 kB, ~250 kB
-    // gzipped). It's only fetched on that route, so the default 500 kB
-    // warning doesn't reflect what users download up front.
+    // three.js lives in the lazily loaded hero scene chunk (EyeSphere, ~920 kB,
+    // ~245 kB gzipped), fetched after the landing text paints, so the default
+    // 500 kB warning doesn't reflect what blocks the first render.
     chunkSizeWarningLimit: 1000,
   },
   server: {
