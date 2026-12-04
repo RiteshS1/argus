@@ -4,6 +4,7 @@ import { StudioShell } from './components/studio/StudioShell'
 import { LandingPage } from './pages/landing/LandingPage'
 import { LegacyRedirect } from './pages/LegacyRedirect'
 import { MetricsPage } from './pages/MetricsPage'
+import { PipelinePage } from './pages/PipelinePage'
 import { ReviewPage } from './pages/ReviewPage'
 import { ScanPage } from './pages/ScanPage'
 import { UploadPage } from './pages/UploadPage'
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
       { index: true, element: <UploadPage />, handle: { notes: 'upload' } },
       { path: 'batches/:batchId/scan', element: <ScanPage />, handle: { notes: 'scan' } },
       { path: 'batches/:batchId/review', element: <ReviewPage />, handle: { notes: 'review' } },
+      { path: 'pipeline', element: <PipelinePage />, handle: { notes: 'pipeline' } },
       { path: 'metrics/:profile', element: <MetricsPage />, handle: { notes: 'metrics' } },
     ],
   },
