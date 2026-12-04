@@ -4,7 +4,7 @@ Argus is a batch image QA app. A Python computer-vision pipeline scores uploaded
 
 The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its **Phase tracker** before starting work.
 
-**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Live on Google Cloud Run: https://argus-576731027600.us-central1.run.app. Next: user reviews redesign → redeploy → Q&A → approved cleanup (list in docs/PLAN.md).
+**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Live on Google Cloud Run: https://argus-576731027600.us-central1.run.app. Redeployed with the redesign (revision argus-00002). Next: Q&A → approved cleanup (list in docs/PLAN.md).
 
 ---
 
