@@ -88,13 +88,13 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 |---|---|
 | `main.tsx` | Fonts, CSS, i18n provider, React Query client, router |
 | `router.tsx` | URL → page; studio routes declare their sidebar notes in `handle.notes`; old URLs redirect |
-| `index.css` | Design tokens (black, cream, amber, red-orange), button styles, film grain + scanlines |
+| `index.css` | Design tokens: monochrome for the landing page, a `.studio` scope that redefines them (soft blue-black, blue accent, validated data colours); buttons, grain, flowchart dash animation |
 | `i18n/en.ts`, `i18n/ja.ts` | All copy. `Dict = typeof en`, so Japanese must have every key (compile error otherwise) |
 | `i18n/detect.ts` (+ test) | Pure: saved choice → browser languages → Tokyo time zone → English |
 | `i18n/I18nProvider.tsx`, `context.ts`, `index.ts` | Locale state, `<html lang>`, `useI18n()` |
 | `lib/api.ts` | Typed API client: the only place that calls `fetch` |
 | `lib/types.ts` | TypeScript mirrors of the API schemas and SSE events |
-| `lib/metrics.ts` (+ test) | Confusion matrix, precision/recall/F1, cost, best threshold, PR curve |
+| `lib/metrics.ts` (+ test) | Confusion matrix, precision/recall/F1, cost, best threshold, PR curve, score histogram, cost curve, per-100 split |
 | `lib/scan.ts` (+ test) | Pure reducer: SSE events → state of every image |
 | `lib/labels.ts` | Picks the translated name for features/stages/reasons, falls back to the raw key |
 | `lib/text.ts` (+ test) | Splits text into words (English) or phrases/characters (Japanese) for reveal animations |
@@ -115,7 +115,9 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 | `pages/UploadPage.tsx` | Studio home: profile, dropzone, demo, recent batches |
 | `pages/ScanPage.tsx` | Live scan: lens, stage rail, contact sheet |
 | `pages/ReviewPage.tsx` | Keyboard-first review queue |
-| `pages/MetricsPage.tsx` | Threshold/cost sliders, metrics, model versions, retrain |
+| `pages/MetricsPage.tsx` | Plain-words summary, sliders, 100-square chart, score histogram, cost curve, confusion matrix, PR curve, versions (with Δ vs baseline), retrain |
+| `components/charts/MetricsCharts.tsx` | `PlainSummary`, `UnitChart`, `ScoreHistogram`, `CostCurve` (plain SVG/HTML, hover tooltips) |
+| `pages/PipelinePage.tsx` | "How it flows": clickable flowchart from upload to retrain, with live counts from the latest batch, the decision diamonds and the label table |
 | `pages/LegacyRedirect.tsx` | Sends pre-redesign URLs (`/batches/…`) to `/app/…` |
 | `public/specimens/*` | Hero photos (greyscale, 4:5) + `specimens.json` with real landmarks/boxes/scores, written by `backend/scripts/hero_specimens.py` |
 
@@ -181,6 +183,12 @@ A grey, dimmed photo plus a full-colour copy scaled ×1.8 with `transform-origin
 
 ### 2.13c Internationalisation (`src/i18n`)
 No library: two typed dictionaries in a React context. `ja` is typed `Dict`, so a missing translation fails the build. Plurals are functions (`ready: (n) => …`), so each language orders words its own way. The starting language comes from the browser's language list (that is the visitor's OS/region setting), with the Tokyo time zone as a fallback hint; an explicit toggle choice is saved in localStorage. Backend reasons arrive in English and are mapped for display (`reasonLabel`).
+
+### 2.13d Studio theme by CSS-variable scope (`index.css → .studio`)
+Tailwind v4 utilities read CSS variables (`bg-ink` = `var(--color-ink)`). Redefining those variables on `.studio` re-themes every component inside the studio, with no prop drilling and no duplicate classes, while the landing page keeps the monochrome values. Data colours were checked with a colour-vision-deficiency validator (lightness band, chroma, CVD ΔE, 3:1 contrast) against the studio surface.
+
+### 2.13e Per-100 squares (`lib/metrics.ts → per100`)
+Largest-remainder rounding: floor every share, then hand the leftover squares to the biggest fractional parts, so the four groups always add up to exactly 100.
 
 ### 2.14 Cost-optimal threshold (`frontend/src/lib/metrics.ts → bestThreshold`)
 `cost = false_alerts + missCost × missed`. Only thresholds equal to an observed score can change any outcome, so trying each one finds the exact optimum. Ties prefer the higher threshold (fewer flags).

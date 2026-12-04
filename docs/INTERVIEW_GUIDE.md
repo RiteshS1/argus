@@ -139,6 +139,8 @@ Probability calibration; Alembic migrations; persistent storage on the Space; a 
 
 **Accessibility?** Every animation checks `prefers-reduced-motion`: Lenis and pinning switch off and the 3D scene renders once. Tooltips open on focus as well as hover and are linked with `aria-describedby`. `<html lang>` follows the locale.
 
+**How did you make the metrics readable for non-ML people?** The same (score, label) pairs are shown four ways: sentences led by numbers ("25 real problems slip through"), 100 coloured squares, a mirrored histogram showing how well the score separates good from bad, and the cost curve whose minimum is the suggested threshold. Colours always mean the same outcome, and they were checked for colour-blind separation.
+
 ## 5. Questions to ask *them*
 - How do you currently decide the threshold between false alerts and missed cases, and who owns that decision?
 - How are human review labels fed back into your models, and how do you handle reviewer disagreement?

@@ -95,7 +95,7 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 - IAM change (approved by user): `roles/cloudbuild.builds.builder` granted to the default compute service account, so Cloud Build can read sources and push images.
 
 ## Frontend redesign (Dec 2026, after user feedback)
-Landing page at `/` (hero with a live scan over four real photos, myth, how it works, concepts, FAQ, studio footer), studio at `/app` with a left sidebar of field notes, lens-based scan instead of the DNA helix, EN/日本語 with auto-detection, Motion + Lenis + GSAP ScrollTrigger. Second pass (user feedback): strictly black, white and greys on the landing page; colour only for flag/pass data in the studio; the 3D eye sphere was removed.
+Landing page at `/` (hero with a live scan over four real photos, myth, how it works, concepts, FAQ, studio footer), studio at `/app` with a left sidebar of field notes, lens-based scan instead of the DNA helix, EN/日本語 with auto-detection, Motion + Lenis + GSAP ScrollTrigger. Second pass (user feedback): strictly black, white and greys on the landing page; colour only for flag/pass data in the studio; the 3D eye sphere was removed. Third pass: the studio got its own softer colour theme, a "How it flows" flowchart page, and a more readable metrics lab (plain-words summary, 100-square chart, score histogram, cost curve, Δ vs baseline).
 
 ## End-of-project cleanup (awaiting user approval; nothing deleted yet)
 - Unused Vite boilerplate: `frontend/src/App.tsx`, `App.css`, `src/assets/`, `public/icons.svg`, `frontend/README.md`
