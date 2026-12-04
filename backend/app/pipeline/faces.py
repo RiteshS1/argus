@@ -73,23 +73,29 @@ class FaceCheck:
         """Release the native MediaPipe resources (called at app shutdown)."""
         self._landmarker.close()
 
-    def run(self, image: Image) -> CheckResult:
-        h, w = image.shape[:2]
+    def detect(self, image: Image) -> list[tuple[np.ndarray, dict[str, float]]]:
+        """Per face: 478 normalised (x, y) landmarks and the blendshape scores.
+
+        Normalised (0–1) coordinates can fall outside [0, 1] when a face is cut
+        off, because the model extrapolates the hidden part. Public so offline
+        tools (scripts/hero_specimens.py) reuse the exact same detection.
+        """
         # MediaPipe expects RGB; OpenCV decodes as BGR.
         rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         result = self._landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb))
+        pairs = zip(result.face_landmarks, result.face_blendshapes, strict=True)
+        return [
+            (np.array([(p.x, p.y) for p in landmarks]), {c.category_name: c.score for c in shapes})
+            for landmarks, shapes in pairs
+        ]
 
+    def run(self, image: Image) -> CheckResult:
+        h, w = image.shape[:2]
         faces = []
-        for landmarks, blendshapes in zip(
-            result.face_landmarks, result.face_blendshapes, strict=True
-        ):
-            # Normalised (0–1) coordinates; can fall outside [0,1] when a face
-            # is cut off, because the model extrapolates the hidden part.
-            norm = np.array([(p.x, p.y) for p in landmarks])
+        for norm, scores in self.detect(image):
             px = norm * (w, h)  # pixel coordinates, so EAR uses true proportions
 
             ear = (eye_aspect_ratio(px[list(RIGHT_EYE)]) + eye_aspect_ratio(px[list(LEFT_EYE)])) / 2
-            scores = {c.category_name: c.score for c in blendshapes}
             blink = (scores["eyeBlinkLeft"] + scores["eyeBlinkRight"]) / 2
 
             at_edge = (norm < EDGE_MARGIN) | (norm > 1 - EDGE_MARGIN)

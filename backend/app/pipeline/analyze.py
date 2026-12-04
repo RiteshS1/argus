@@ -30,7 +30,7 @@ def analyze(
     on_stage: Callable[[str], None] | None = None,
 ) -> Analysis:
     """Run `checks` in order. `on_stage(name)` fires before each check, which is
-    how the UI's DNA helix learns which stage an image is in."""
+    how the UI's scan view learns which stage an image is in."""
     out = Analysis()
     for check in checks:
         if on_stage:

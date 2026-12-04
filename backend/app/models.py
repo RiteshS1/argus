@@ -44,7 +44,7 @@ class ImageRecord(SQLModel, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     batch_id: int = Field(foreign_key="batch.id", index=True)
-    position: int  # order within the batch (base-pair index on the DNA helix)
+    position: int  # order within the batch (slot on the scan contact sheet)
     filename: str  # original upload name, for display
     path: str  # stored file, relative to the uploads dir
     width: int = 0

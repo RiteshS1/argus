@@ -6,7 +6,7 @@ thread-safe, so `publish` never touches a subscriber's queue directly: it
 asks that subscriber's loop to do it via `loop.call_soon_threadsafe`.
 
 Every event is also kept in a per-batch history. A browser that connects
-late (or reconnects) first replays the history, so the DNA helix can always
+late (or reconnects) first replays the history, so the scan view can always
 rebuild the full state.
 
 Scale-up path: with several server processes this would become Redis
