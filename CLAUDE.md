@@ -4,7 +4,7 @@ Argus is a batch image QA app. A Python computer-vision pipeline scores uploaded
 
 The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its **Phase tracker** before starting work.
 
-**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Frontend on Vercel (https://argus-ai-six.vercel.app, `vercel deploy --prod` from frontend/); API on Google Cloud Run (https://argusai.cloud.run, https://argus-576731027600.us-central1.run.app). The user wants everything on free tiers. End-of-project cleanup done (see docs/PLAN.md). Next: the user's Q&A. Deploy only when the user asks; Cloud Build must stay on its free default machine.
+**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Frontend on Vercel (https://argusproject.vercel.app, `vercel deploy --prod` from frontend/); API on Google Cloud Run (https://argus-576731027600.us-central1.run.app; non-API paths redirect to Vercel via ARGUS_FRONTEND_URL). The user wants everything on free tiers. End-of-project cleanup done (see docs/PLAN.md). Next: the user's Q&A. Deploy only when the user asks; Cloud Build must stay on its free default machine.
 
 ---
 

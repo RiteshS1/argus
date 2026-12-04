@@ -2,7 +2,7 @@
 
 ## The big picture
 ```
-frontend/ ──(vercel deploy --prod)──► Vercel CDN (static site) ──► https://argus-ai-six.vercel.app
+frontend/ ──(vercel deploy --prod)──► Vercel CDN (static site) ──► https://argusproject.vercel.app
                                             │ fetch / EventSource (CORS)
 your repo ──(deploy/deploy_cloudrun.sh)──► Cloud Build ──► Artifact Registry ──► Cloud Run (API + models) ──► https://argus-….run.app
 ```
@@ -88,11 +88,12 @@ docker compose up --build                     # same app, but on PostgreSQL
 | `ARGUS_MAX_BATCH_FILES` | `100` | upload limit |
 | `ARGUS_DATA_DIR`, `ARGUS_META_DIR` | repo paths | where uploads/DB and meta-models live |
 | `ARGUS_CORS_ORIGINS` | empty (same origin only) | comma-separated frontend origins allowed to call the API; the deploy script sets the Vercel URL |
+| `ARGUS_FRONTEND_URL` | empty (serve the built app) | the public site; page visits to the API host redirect there, so there's one front door. The deploy script sets the Vercel URL |
 | `VITE_API_URL` (frontend, Vercel env) | empty (same origin) | the backend's URL, baked in at build time |
 
 ## Deploy the frontend to Vercel
 One time (done): `vercel login`, then in `frontend/`: `vercel project add argus-ai`, `vercel link --project argus-ai`, `vercel env add VITE_API_URL production` (value: the Cloud Run URL).
-Each release, from `frontend/`: `vercel deploy --prod`. `vercel.json` sets the Vite build output (`dist/`) and the SPA fallback (every path → `index.html`, so `/app/...` survives a refresh). The Docker image still serves the frontend too, so the run.app URL keeps working on its own.
+Each release, from `frontend/`: `vercel deploy --prod`. `vercel.json` sets the Vite build output (`dist/`) and the SPA fallback (every path → `index.html`, so `/app/...` survives a refresh). The Docker image still contains the built frontend (so `docker run` works locally), but on Cloud Run `ARGUS_FRONTEND_URL` makes every non-API path redirect to the Vercel site. The Vercel project's domain is `argusproject.vercel.app` (set in Vercel's settings).
 
 ## Known limitations of the free Space
 - **Ephemeral disk:** uploads, reviews and retrained models reset on restart; the seed models and demo batches are rebuilt automatically. For persistence, attach HF persistent storage and set `ARGUS_DATA_DIR`/`ARGUS_META_DIR` to `/data/...`, or point `ARGUS_DATABASE_URL` at a hosted Postgres (e.g. Neon).
