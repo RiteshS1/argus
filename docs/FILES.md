@@ -1,0 +1,178 @@
+# File guide: what every file does, and how the tricky parts work
+
+Read this top to bottom once and you'll be able to navigate the whole codebase. Part 1 is the map. Part 2 walks through the complex blocks in plain words. Part 3 lists the bugs we hit and how we fixed them, which make great interview stories.
+
+---
+
+## Part 1: The map
+
+### The life of one image (follow this path through the code)
+```
+Browser drops files ─► POST /api/batches              backend/app/api/batches.py   create_batch()
+                         saves files + DB rows,       backend/app/models.py
+                         queues the batch ─────────►  backend/app/runner.py        BatchRunner.submit()
+Background thread:  for each image
+   analyze() runs the profile's checks ───────────►  backend/app/pipeline/analyze.py
+      quality → faces | ocr → crack                   backend/app/pipeline/{quality,faces,ocr,defects}.py
+   MetaService.score() → P(issue), flagged? ──────►  backend/app/meta/service.py
+   features/boxes/heatmap saved to DB + disk
+   every step publishes an event ─────────────────►  backend/app/events.py        EventBus
+Browser EventSource ◄── GET /api/batches/{id}/events (SSE)
+   scanReducer folds events into state ───────────►  frontend/src/lib/scan.ts
+   DNA helix renders state ───────────────────────►  frontend/src/components/three/DnaHelix.tsx
+Reviewer opens queue ─► GET /api/batches/{id}/queue  ReviewPage.tsx
+   PUT /api/images/{id}/review (decision) ────────►  backend/app/api/images.py    review_image()
+Metrics lab ─► POST /api/meta/{profile}/retrain ──►  MetaService.retrain() → meta/train.py
+```
+
+### Root
+| File | Purpose |
+|---|---|
+| `CLAUDE.md` | Working agreement and coding standards Claude reads every session |
+| `README.md` | Project overview for GitHub visitors |
+| `Dockerfile` | Multi-stage build: Node builds the React app, then a slim Python image runs everything on port 7860 |
+| `docker-compose.yml` | Same image + PostgreSQL, to prove the app runs on a "real" database |
+| `.github/workflows/ci.yml` | CI: lint, test, build (backend, frontend, Docker image) |
+| `deploy/deploy_hf.sh` | One-command deploy to Hugging Face Spaces |
+| `deploy/huggingface/README.md` | The Space's README (its YAML header tells HF to build the Dockerfile) |
+| `models/crack_mobilenetv3.pt` | Trained crack-classifier weights (6 MB, committed) |
+| `models/crack_report.json` | Crack model's held-out test metrics |
+| `models/meta/*.joblib`, `seed_*.csv` | Meta-model v1 per profile + the seed feature tables used for retraining |
+
+### Backend: `backend/app/`
+| File | Purpose |
+|---|---|
+| `__init__.py` | **Native-runtime guard**: sets `OMP_NUM_THREADS=1` and imports torch first (see Part 3, bug 1) |
+| `config.py` | All settings in one typed class; any field can be overridden with an `ARGUS_*` env var |
+| `domain.py` | Shared enums: `Profile`, `BatchStatus`, `Decision` (with `.label`: 1 = real issue) |
+| `models.py` | Database tables (SQLModel): batch, image, feature, detection, review, model_version |
+| `db.py` | Engine creation (SQLite pragmas, Postgres support) and table creation |
+| `schemas.py` | API request/response shapes, kept separate from DB tables |
+| `deps.py` | FastAPI dependencies: hand long-lived services to routes |
+| `events.py` | Thread-safe pub/sub with replay, the backbone of live progress |
+| `runner.py` | Background worker: pipeline → score → store → events; picks the audit sample |
+| `main.py` | App factory, lifespan (loads models once), routers, serves the built frontend |
+| `api/batches.py` | Upload, demo batches, list, detail, review queue, **SSE stream** |
+| `api/images.py` | Image detail (features, boxes, SHAP), files, heatmap, review upsert |
+| `api/meta.py` | Model versions, retrain, threshold, Metrics Lab data |
+| `api/views.py` | DB row → API schema helpers shared by routers |
+| `pipeline/base.py` | The `Check` protocol, `CheckResult`, `Detection` |
+| `pipeline/quality.py` | Sharpness, brightness, contrast, clipping, noise (classical CV) |
+| `pipeline/faces.py` | MediaPipe landmarks → eye aspect ratio, blink score, faces cut by the frame |
+| `pipeline/ocr.py` | EasyOCR → is a readable capture timestamp present? |
+| `pipeline/defects.py` | MobileNetV3 crack classifier + Grad-CAM heatmap |
+| `pipeline/registry.py` | Which checks run per profile; loads every model once |
+| `pipeline/analyze.py` | Runs a check list on one image and merges results |
+| `meta/features.py` | Feature schema per profile + the SQL pivot query |
+| `meta/train.py` | LightGBM vs logistic-regression baseline with 5-fold CV |
+| `meta/explain.py` | Per-image SHAP contributions (LightGBM's built-in TreeSHAP) |
+| `meta/service.py` | Owns model versions: score, explain, retrain, threshold, metrics data |
+
+### Backend: `backend/scripts/` (run once, offline)
+| File | Purpose |
+|---|---|
+| `download_data.py` | Downloads datasets + face model, verifies checksums, extracts |
+| `datasets.py` | Lists dataset images and applies the hash-based train/holdout split |
+| `degrade.py` | Image damage functions (blur, darkness, noise…) with a severity knob |
+| `make_synthetic.py` | Builds the labelled seed set and the demo batches |
+| `train_crack.py` | Fine-tunes MobileNetV3 on the crack dataset, writes the test report |
+| `seed_meta.py` | Runs the pipeline over the seed set and trains meta-model v1 |
+
+### Backend tests: `backend/tests/`
+`test_health` (smoke) · `test_degrade` · `test_quality` · `test_faces_ocr` · `test_defects` · `test_meta` · `test_api` (end-to-end: upload → process → review → retrain on real models).
+
+### Frontend: `frontend/src/`
+| File | Purpose |
+|---|---|
+| `main.tsx` | Fonts, CSS, React Query client, router |
+| `router.tsx` | URL → page mapping |
+| `index.css` | Design tokens (colours, fonts) and the scan-sweep animation |
+| `lib/api.ts` | Typed API client: the only place that calls `fetch` |
+| `lib/types.ts` | TypeScript mirrors of the API schemas and SSE events |
+| `lib/metrics.ts` (+ test) | Confusion matrix, precision/recall/F1, cost, best threshold, PR curve |
+| `lib/scan.ts` (+ test) | Pure reducer: SSE events → state of every image |
+| `lib/labels.ts` | Human-readable names (e.g. `blur_var` → "Sharpness") |
+| `hooks/useBatchEvents.ts` | Opens the EventSource and feeds the reducer |
+| `hooks/useReducedMotion.ts` | Live `prefers-reduced-motion` value |
+| `components/Layout.tsx` | Header, nav, logo |
+| `components/three/DnaHelix.tsx` | The 3D helix (React Three Fiber) |
+| `components/ScanBeam.tsx` | Current image with sweeping scan line |
+| `components/ImageOverlay.tsx` | Image + SVG boxes + Grad-CAM overlay |
+| `components/ShapBars.tsx` | Diverging "why this score" bars |
+| `components/PRCurve.tsx` | Precision–recall curve in plain SVG |
+| `components/ConfusionMatrix.tsx` | 2×2 matrix with business names |
+| `pages/UploadPage.tsx` | Home: profile, dropzone, demo, recent batches |
+| `pages/ScanPage.tsx` / `LazyScanPage.tsx` | Live scan (lazy-loaded because three.js is big) |
+| `pages/ReviewPage.tsx` | Keyboard-first review queue |
+| `pages/MetricsPage.tsx` | Threshold/cost sliders, metrics, model versions, retrain |
+
+*Unused Vite template leftovers (`App.tsx`, `App.css`, `assets/`, `public/icons.svg`, `frontend/README.md`) are kept until the final cleanup, per your instruction.*
+
+---
+
+## Part 2: The complex blocks, explained
+
+### 2.1 Sharpness = median of tile Laplacian variances (`pipeline/quality.py`)
+The Laplacian is a second-derivative filter; it lights up at edges. A sharp photo has strong edges, so the filtered image has **high variance**; blur flattens it. We split the image into a 4×4 grid and take the **median** tile variance. Why? Inspection photos carry a burned-in timestamp (crisp white text). Measured globally, that text dominated the score and made blurry photos look sharp (we saw ~800 for both blurred and clean images). The median ignores the 1–2 tiles the stamp touches. That's *robust statistics*.
+
+### 2.2 Noise estimation (`estimate_noise`)
+Immerkær's kernel `[[1,-2,1],[-2,4,-2],[1,-2,1]]` is the difference of two Laplacians. It cancels smooth structure and edges, leaving mostly noise. Averaging the absolute response and multiplying by √(π/2)/6 converts it to a standard deviation. The unit test adds noise with σ=10 and checks the estimate lands between 8 and 12.
+
+### 2.3 Eye Aspect Ratio (`pipeline/faces.py`)
+Six landmarks per eye: two corners (p1, p4), two on the upper lid (p2, p3), two on the lower lid (p6, p5).
+`EAR = (|p2−p6| + |p3−p5|) / (2·|p1−p4|)` means eye height divided by eye width. Dividing by width makes it independent of face size. Open ≈ 0.25–0.35, closed < 0.15. MediaPipe also gives a learned `eyeBlink` score; the meta-model gets both and learns which to trust.
+
+### 2.4 Grad-CAM (`pipeline/defects.py → grad_cam`)
+1. A *forward hook* on the last conv block saves its activation maps (576 channels × 7×7).
+2. `logit.backward()` computes the gradient of the crack logit with respect to those maps.
+3. Average each channel's gradient into one weight: "how much does this channel matter for 'crack'?"
+4. Weighted sum of the maps, then ReLU (keep only positive evidence), normalise, upsample to image size.
+Bright = "these pixels pushed toward crack". `heatmap_box()` thresholds the heatmap at 50% and boxes the largest blob.
+
+### 2.5 Transfer learning (`build_model`, `scripts/train_crack.py`)
+MobileNetV3's ImageNet-trained layers already detect edges and textures. We swap the last layer (1000 classes → 1 logit) and fine-tune everything for 3 epochs with AdamW + cosine LR decay. `BCEWithLogitsLoss` = sigmoid + binary cross-entropy in one numerically stable op. The best epoch by validation loss is kept; the **holdout** split (never seen in training) gives the final report.
+
+### 2.6 The hash-based split (`scripts/datasets.py`)
+`md5(filename) % 10 == 0` → holdout. The split is deterministic on any machine with no split file to maintain, and it prevents **leakage**: the meta-model's seed/demo images come only from the holdout, so the crack model was never trained on them.
+
+### 2.7 Synthetic seed data (`scripts/make_synthetic.py`)
+Cold start: no reviews exist yet. We damage clean images with a known *severity* in [0.05, 1]; label = 1 if severity ≥ 0.5. Mild damage below 0.5 is labelled OK on purpose (borderline cases), and 5% of labels are flipped (reviewers disagree). Result: realistic AUCs (0.87 / 0.93) instead of a suspicious 0.999.
+
+### 2.8 Long-format features + SQL pivot (`meta/features.py`)
+The DB stores one row per (image, feature, value), so a new check needs no schema migration. Models want one row per image. The pivot:
+```sql
+MAX(CASE WHEN f.name = 'blur_var' THEN f.value END) AS blur_var
+```
+For each image group, only the `blur_var` row yields a value; all others yield NULL, which MAX ignores. This is *conditional aggregation*, and it's portable across SQLite and Postgres.
+
+### 2.9 LightGBM vs baseline with out-of-fold predictions (`meta/train.py`)
+`StratifiedKFold(5)` splits rows into 5 folds with the same issue ratio. `cross_val_predict` trains on 4 folds and predicts the 5th, five times, so every row gets a score from a model that never saw it. Those **OOF scores** give honest metrics and feed the Metrics Lab curves. The baseline (logistic regression) needs imputation, `log1p` and scaling; trees don't. Reviewer labels get `sample_weight=3`.
+
+### 2.10 SHAP (`meta/explain.py`)
+`model.predict(row, pred_contrib=True)` returns one contribution per feature plus a bias, in log-odds, and they **sum exactly** to the model's raw output (we verified 5.7253 = 5.7253). Positive pushes toward "issue".
+
+### 2.11 Thread-safe events → SSE (`events.py`, `api/batches.py`)
+The runner is a normal thread; SSE clients are asyncio coroutines. asyncio queues aren't thread-safe, so `publish` calls `loop.call_soon_threadsafe(queue.put_nowait, event)`, which asks the event loop to do the put. History is copied and the subscriber registered **under the same lock**, so no event can fall between replay and live. SSE format: `event: <type>\ndata: <json>\n\n`.
+
+### 2.12 The scan reducer (`frontend/src/lib/scan.ts`)
+`(state, event) → state` with no side effects. Replaying the same events always rebuilds the same picture. That's why a reconnect works (the server replays history and the hook resets on `batch_start`), and why it's unit-testable without a browser.
+
+### 2.13 DNA helix geometry (`DnaHelix.tsx`)
+Pair *i*: `x = (i − (n−1)/2)·spacing`, rotated `θ = i·twist` around the X axis. Rotating point (0, R, 0) by θ gives (R·cosθ, R·sinθ), so the backbone curves use phases 0 and π. The group scale is computed from `viewport.width` so 10 or 100 images fit the screen.
+
+### 2.14 Cost-optimal threshold (`frontend/src/lib/metrics.ts → bestThreshold`)
+`cost = false_alerts + missCost × missed`. Only thresholds equal to an observed score can change any outcome, so trying each one finds the exact optimum. Ties prefer the higher threshold (fewer flags).
+
+### 2.15 Audit sample (`runner.py → _pick_audit_sample`)
+Without it, a reviewer only sees flagged images, so missed issues are invisible and recall can't be measured. 10% of unflagged images (at least one) join the queue, seeded by batch id for reproducibility.
+
+---
+
+## Part 3: Bugs we hit (great interview stories)
+
+1. **Segfault (exit 139) from two OpenMP runtimes.** PyTorch and LightGBM each bundle `libomp` on macOS. Bisecting showed: LightGBM imported before torch → crash; a joblib-loaded LightGBM model → crash even on the main thread, because unpickling rebuilds the booster with "all cores" threads. Fix (`app/__init__.py`): `OMP_NUM_THREADS=1` before any import, torch imported first, `torch.set_num_threads(4)` explicitly, LightGBM `n_jobs=1`. The `shap` package's extension also crashed, so we switched to LightGBM's built-in TreeSHAP.
+2. **Timestamp faked sharpness.** Global Laplacian variance was dominated by the burned-in stamp → tiled median (2.1).
+3. **Overexposure lied about labels.** A multiplicative gain turned bright concrete pure white at "mild" severity → blend toward white instead.
+4. **Enum names vs values.** SQLAlchemy's Enum stored `'PORTRAIT'`; raw SQL filtered `'portrait'` and silently matched nothing (retraining saw 0 human labels). Caught by the end-to-end test → `sa_type=String`.
+5. **Grad-CAM `.grad` was None.** Indexing the hooked tensor (`act[0]`) before reading `.grad` creates a new view without the retained gradient → read the grad from the original tensor.
+6. **Stale counts on the Scan page.** The batch query stopped polling when the SSE stream ended, before the audit sample was committed → poll until the *server* reports `done`.
