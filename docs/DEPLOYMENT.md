@@ -2,9 +2,41 @@
 
 ## The big picture
 ```
-your repo ──(deploy/deploy_hf.sh)──► Hugging Face Space (git repo) ──► HF builds the Dockerfile ──► container on port 7860 ──► https://<user>-argus.hf.space
+your repo ──(deploy/deploy_cloudrun.sh)──► Cloud Build builds the Dockerfile ──► Artifact Registry stores the image ──► Cloud Run runs it ──► https://argus-….run.app
 ```
-A **Hugging Face Space** is a git repository that HF builds and runs for you. With `sdk: docker` in the Space's README header, HF runs `docker build` on our `Dockerfile` and starts the container. The free **CPU basic** tier gives 2 vCPU and 16 GB RAM, which is enough for PyTorch, EasyOCR and MediaPipe on CPU (most free hosts offer 512 MB, too small for torch).
+The same Docker image runs anywhere; only the host changes. **Google Cloud Run** is the live target. It runs any container as an HTTPS service, scales to zero when idle and has a monthly free tier. **Hugging Face Spaces** was the original plan, but HF now requires a PRO subscription for Docker Spaces, so `deploy_hf.sh` stays only for PRO accounts.
+
+## Deploy to Google Cloud Run (primary)
+One-time setup (account owner): create a GCP project with billing, set a budget alert, install the CLI (`brew install --cask gcloud-cli`), then:
+```bash
+gcloud auth login && gcloud config set project <project-id>
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+```
+Deploy (only committed code; the image is tagged with the git commit):
+```bash
+deploy/deploy_cloudrun.sh <project-id> [region]      # default region us-central1
+```
+What it does:
+1. **Artifact Registry** repo `argus` (created once) stores images.
+2. **`gcloud builds submit`** uploads the source (filtered by `.gcloudignore`) and builds the Dockerfile on Google's machines, so nothing multi-GB is uploaded from your laptop. `.gcloudignore` matters: without it gcloud applies `.gitignore`, which would drop the committed model weights in `models/`.
+3. **`gcloud run deploy`** with deliberate flags:
+
+| Flag | Why |
+|---|---|
+| `--memory 4Gi --cpu 2` | PyTorch + EasyOCR + MediaPipe need ~2–3 GB |
+| `--max-instances 1` | The SSE event bus and SQLite live inside one process; a second instance wouldn't see the first one's batches |
+| `--min-instances 0` | Scale to zero: no cost while idle; the first request after idle cold-starts (~10–20 s) |
+| `--no-cpu-throttling` | By default Cloud Run only gives CPU *during* requests; our batch runner is a background thread and would freeze |
+| `--port 7860` | The port the container listens on (Cloud Run's default is 8080) |
+| `--timeout 3600` | Allows long-lived SSE connections |
+| `--allow-unauthenticated` | Public demo URL |
+
+**Cost:** with `--no-cpu-throttling`, billing counts the time an instance is *up* (not just per request). Scale-to-zero keeps idle cost at zero; light portfolio traffic usually stays inside the free tier. The budget alert is the safety net.
+
+**State:** Cloud Run's disk is in-memory and per-instance, so uploads, reviews and retrained models reset when the instance scales to zero (seed models and demos are rebuilt on start). For persistence, set `ARGUS_DATABASE_URL` to a hosted Postgres (e.g. Cloud SQL or Neon) and store uploads in a Cloud Storage bucket.
+
+## (Alternative) Hugging Face Spaces, PRO accounts only
+A Space is a git repo HF builds and runs; `sdk: docker` in the Space README header tells HF to build our Dockerfile. `deploy/deploy_hf.sh <hf-username>` still works once the account has PRO.
 
 ## What the Dockerfile does (multi-stage build)
 1. **Stage `frontend` (node:22-slim):** `npm ci` from the lockfile, `npm run build` → static files in `dist/`.
