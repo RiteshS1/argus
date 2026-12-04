@@ -49,7 +49,7 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 
 | # | Phase | Status |
 |---|---|---|
-| P0 | Scaffold: repo, CLAUDE.md, plan, GitHub remote, uv backend, Vite frontend, architecture doc | 🟨 |
+| P0 | Scaffold: repo, CLAUDE.md, plan, GitHub remote, uv backend, Vite frontend, architecture doc | ✅ |
 | P1 | Data + model downloads; synthetic seed generator (graded severities + borderline cases) | ⬜ |
 | P2 | CV checks: quality, faces, OCR; `Check` protocol; profile registry; tests | ⬜ |
 | P3 | PyTorch crack classifier (MobileNetV3, MPS) + Grad-CAM; test-set report | ⬜ |

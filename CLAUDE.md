@@ -4,7 +4,7 @@ Argus is a batch image QA app. A Python computer-vision pipeline scores uploaded
 
 The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its **Phase tracker** before starting work.
 
-**Current status:** P0 (scaffold) in progress.
+**Current status:** P0 done. Building P1→P7 in one continuous run (user's request, 2026-12-04).
 
 ---
 
@@ -13,8 +13,9 @@ The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its 
 - **IMPORTANT: Never assume or guess the user's ideas.** When a choice is genuinely theirs, ask. Before a notable design decision, discuss it with a concrete example, then proceed.
 - **IMPORTANT: Always ask before deleting or removing anything**: files, code blocks, dependencies, git history, or anything on the system.
 - **Stay inside this repo.** Allowed outside it: package caches (uv, npm), model/dataset caches, Claude memory, and anything else clearly relevant to the project. Never touch other projects.
-- **Work phase by phase.** Finish, verify and explain a phase before starting the next. Never jump ahead.
-- **Phase ritual:** build → verify (tests/run) → write `docs/NN-*.md` → walk the user through it → quiz them with 2–3 interview questions → wait for their go-ahead.
+- **Work phase by phase, in order.** Each phase must be verified (tests pass, it runs) before the next starts.
+- **Current mode (user's request):** build all phases continuously without pausing for walkthroughs. Keep `docs/FILES.md` (file map + complex blocks) and `docs/INTERVIEW_GUIDE.md` updated as code lands. When the app is deploy-ready, tell the user; they read the docs, then we do a Q&A.
+- **Deferred to the very end:** deleting unused boilerplate and the cleanup/optimisation pass, both only with the user's approval.
 - **Small, clean commits.** One logical change per commit, using [Conventional Commits](https://www.conventionalcommits.org) (`feat(backend): …`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`). Push after each phase. Never force-push or rewrite history without asking.
 - The user must be able to **explain every line in an interview**. Prefer clear code over clever code.
 
