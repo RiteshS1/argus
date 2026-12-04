@@ -32,11 +32,33 @@ class Settings(BaseSettings):
     # models/ = model weights (downloaded or trained)
     data_dir: Path = REPO_ROOT / "data"
     models_dir: Path = REPO_ROOT / "models"
+    # Meta-model files (seed CSVs + every trained version). Separate from
+    # models_dir so tests or a persistent volume can redirect it.
+    meta_dir: Path = REPO_ROOT / "models" / "meta"
+    demo_dir: Path = REPO_ROOT / "backend" / "assets" / "demo"
+    # Built React app (`npm run build`). When it exists, FastAPI serves it at `/`.
+    frontend_dir: Path = REPO_ROOT / "frontend" / "dist"
+
+    # Empty → a SQLite file in data_dir. Set e.g.
+    # ARGUS_DATABASE_URL=postgresql+psycopg://argus:argus@db:5432/argus for Postgres.
+    database_url: str = ""
+
+    # ── Batch processing & review ────────────────────────────────────────
+    max_batch_files: int = 100
+    max_file_mb: float = 15.0
+    # Share of *unflagged* images sent to review anyway. Without this audit
+    # sample, missed cases (false negatives) are invisible and recall can't
+    # be measured.
+    audit_fraction: float = 0.10
 
     @property
     def uploads_dir(self) -> Path:
         """Where uploaded batch images are stored, one sub-folder per batch."""
         return self.data_dir / "uploads"
+
+    @property
+    def db_url(self) -> str:
+        return self.database_url or f"sqlite:///{self.data_dir / 'argus.db'}"
 
 
 @lru_cache
