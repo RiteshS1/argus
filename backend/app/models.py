@@ -7,13 +7,18 @@
 
 Lists such as `reasons` are stored in a JSON column, which works on both
 SQLite and PostgreSQL. Indexes go on the columns we filter or join by.
+
+Enum columns use `sa_type=String`. SQLAlchemy's default Enum type stores
+the member *name* ('PORTRAIT'), but our raw SQL (the feature pivot, the
+threshold update) filters on the *value* ('portrait'). Storing the value as
+plain text keeps ORM and raw SQL consistent, and the DB human-readable.
 """
 
 from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Column, UniqueConstraint
+from sqlalchemy import JSON, Column, String, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 from app.domain import BatchStatus, Decision, Profile
@@ -26,8 +31,8 @@ def utcnow() -> datetime:
 class Batch(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str
-    profile: Profile = Field(index=True)
-    status: BatchStatus = BatchStatus.QUEUED
+    profile: Profile = Field(sa_type=String, index=True)
+    status: BatchStatus = Field(default=BatchStatus.QUEUED, sa_type=String)
     total: int = 0
     processed: int = 0
     created_at: datetime = Field(default_factory=utcnow)
@@ -79,7 +84,7 @@ class Review(SQLModel, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     image_id: int = Field(foreign_key="image.id", index=True)
-    decision: Decision
+    decision: Decision = Field(sa_type=String)
     created_at: datetime = Field(default_factory=utcnow)
 
 
@@ -87,9 +92,9 @@ class ModelVersion(SQLModel, table=True):
     __tablename__ = "model_version"
 
     id: int | None = Field(default=None, primary_key=True)
-    profile: Profile = Field(index=True)
+    profile: Profile = Field(sa_type=String, index=True)
     version: int  # 1, 2, 3 … per profile
-    path: str  # joblib file, relative to models_dir
+    path: str  # joblib file, relative to settings.meta_dir
     threshold: float = 0.5  # flag when meta_score ≥ threshold
     is_active: bool = False
     n_train: int = 0
