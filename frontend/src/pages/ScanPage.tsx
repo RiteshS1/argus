@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { Lens } from '../components/scan/Lens'
@@ -7,7 +8,6 @@ import { Eye, type EyeState } from '../components/ui/Eye'
 import { Tip } from '../components/ui/Tip'
 import { Viewfinder } from '../components/ui/Viewfinder'
 import { useBatchEvents } from '../hooks/useBatchEvents'
-import { useI18n } from '../i18n'
 import { api, urls } from '../lib/api'
 import { reasonLabel, stageLabel } from '../lib/labels'
 import { scanFromBatch, type Slot } from '../lib/scan'
@@ -22,7 +22,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * Everything is driven by the server-sent events in useBatchEvents.
  */
 export function ScanPage() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const batchId = Number(useParams().batchId)
   const live = useBatchEvents(batchId)
   const { data: batch } = useQuery({
@@ -48,14 +48,14 @@ export function ScanPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display display-wide text-[clamp(1.8rem,3vw,2.8rem)] leading-none">{batch?.name ?? '…'}</h1>
-          {batch && <p className="mt-2 font-mono text-xs text-mist">{t.profiles[batch.profile].name}</p>}
+          {batch && <p className="mt-2 font-mono text-xs text-mist">{t('profiles', { returnObjects: true })[batch.profile].name}</p>}
         </div>
         {/* aria-live: screen readers announce progress as it changes. */}
         <p aria-live="polite" className="font-mono text-sm">
           <span className="text-4xl text-paper">{pad(done)}</span>
           <span className="text-mist">/{pad(total)} </span>
-          <span className="sr-only">{t.scan.progress(done, total)}</span>
-          {flagged > 0 && <span className="ml-3 bg-flag px-2 py-0.5 text-ink">{t.scan.flagged(flagged)}</span>}
+          <span className="sr-only">{t('scan.progress', { done, total })}</span>
+          {flagged > 0 && <span className="ml-3 bg-flag px-2 py-0.5 text-ink">{t('scan.flagged', { n: flagged })}</span>}
         </p>
       </header>
 
@@ -65,7 +65,7 @@ export function ScanPage() {
       </div>
 
       <div className="grid gap-10 xl:grid-cols-[minmax(0,34rem)_1fr]">
-        <section aria-label={t.scan.looking}>
+        <section aria-label={t('scan.looking')}>
           <Viewfinder tone={focus?.flagged ? 'flag' : 'accent'}>
             <div className="relative aspect-square border border-rule bg-coal">
               <AnimatePresence mode="popLayout">
@@ -80,7 +80,7 @@ export function ScanPage() {
                   >
                     <Lens
                       src={urls.imageFile(focus.imageId)}
-                      alt={t.scan.photo(focus.position + 1)}
+                      alt={t('scan.photo', { n: focus.position + 1 })}
                       moving={!scan.finished}
                       tone={focus.finished ? (focus.flagged ? 'flag' : 'pass') : 'accent'}
                     >
@@ -90,7 +90,7 @@ export function ScanPage() {
                 ) : (
                   <motion.div key="waiting" className="absolute inset-0 flex flex-col items-center justify-center gap-4" exit={{ opacity: 0 }}>
                     <Eye state="closed" size={72} />
-                    <p className="font-mono text-sm text-mist">{t.scan.waiting}</p>
+                    <p className="font-mono text-sm text-mist">{t('scan.waiting')}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -102,7 +102,7 @@ export function ScanPage() {
         <section aria-labelledby="sheet-heading" className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="sheet-heading" className="font-mono text-xs font-normal text-mist">
-              {t.scan.sheet}
+              {t('scan.sheet')}
             </h2>
             <Legend />
           </div>
@@ -110,7 +110,7 @@ export function ScanPage() {
 
           {scan.failed && (
             <p role="alert" className="border border-flag p-4 text-flag">
-              {t.scan.failed}
+              {t('scan.failed')}
             </p>
           )}
           {scan.finished && !scan.failed && batch?.status === 'done' && (
@@ -119,10 +119,10 @@ export function ScanPage() {
               animate={{ opacity: 1, y: 0 }}
               className="border border-paper/70 p-6"
             >
-              <p className="font-display display-wide text-2xl">{t.scan.doneTitle}</p>
-              <p className="mt-2 max-w-lg text-paper/75">{t.scan.doneBody(batch.flagged, batch.audit)}</p>
+              <p className="font-display display-wide text-2xl">{t('scan.doneTitle')}</p>
+              <p className="mt-2 max-w-lg text-paper/75">{t('scan.doneBody', { flagged: batch.flagged, audit: batch.audit })}</p>
               <Link to={`/app/batches/${batchId}/review`} className="btn-primary mt-5">
-                {t.scan.review(batch.flagged + batch.audit)}
+                {t('scan.review', { count: batch.flagged + batch.audit })}
               </Link>
             </motion.div>
           )}
@@ -134,11 +134,11 @@ export function ScanPage() {
 
 /** Instrument readout pinned to the lens frame. */
 function Readout({ slot }: { slot: Slot }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   return (
     <div className="pointer-events-none absolute inset-0 flex items-start justify-between gap-2 p-3 font-mono text-xs">
       <span className="bg-ink/85 px-2 py-1">
-        {t.scan.photo(slot.position + 1)}
+        {t('scan.photo', { n: slot.position + 1 })}
         {slot.stage && <span className="text-accent"> / {stageLabel(t, slot.stage)}</span>}
       </span>
       {slot.score !== null && (
@@ -159,10 +159,10 @@ function Readout({ slot }: { slot: Slot }) {
 
 /** One eye per pipeline stage: open = running, accent-filled = done. */
 function StageRail({ stages, current, finished }: { stages: string[]; current: string | null; finished: boolean }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const at = current ? stages.indexOf(current) : finished ? stages.length : -1
   return (
-    <Tip label={t.scan.stageTip} side="bottom" className="mt-6 w-full">
+    <Tip label={t('scan.stageTip')} side="bottom" className="mt-6 w-full">
       <ol className="flex w-full flex-wrap gap-x-5 gap-y-2">
         {stages.map((stage, i) => {
           const state: EyeState = i < at ? 'pass' : i === at ? 'looking' : 'closed'
@@ -179,7 +179,7 @@ function StageRail({ stages, current, finished }: { stages: string[]; current: s
 }
 
 function ContactSheet({ slots }: { slots: Slot[] }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   return (
     <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
       {slots.map((s) => {
@@ -194,7 +194,7 @@ function ContactSheet({ slots }: { slots: Slot[] }) {
             {s.finished || s.stage ? (
               <img
                 src={urls.imageFile(s.imageId)}
-                alt={t.scan.photo(s.position + 1)}
+                alt={t('scan.photo', { n: s.position + 1 })}
                 loading="lazy"
                 className={`size-full object-cover transition-[filter] duration-500 ${s.finished ? '' : 'brightness-50 grayscale'}`}
               />
@@ -212,12 +212,12 @@ function ContactSheet({ slots }: { slots: Slot[] }) {
 }
 
 function Legend() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const items: [EyeState, string][] = [
-    ['closed', t.scan.legend.waiting],
-    ['looking', t.scan.legend.scanning],
-    ['pass', t.scan.legend.fine],
-    ['flag', t.scan.legend.flagged],
+    ['closed', t('scan.legend.waiting')],
+    ['looking', t('scan.legend.scanning')],
+    ['pass', t('scan.legend.fine')],
+    ['flag', t('scan.legend.flagged')],
   ]
   return (
     <ul className="flex flex-wrap gap-4 text-xs text-mist">

@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
 import { Eye } from '../../components/ui/Eye'
-import { useI18n } from '../../i18n'
 import { ScrubText } from './ScrubText'
 
 /**
@@ -9,14 +9,14 @@ import { ScrubText } from './ScrubText'
  * useful. The peacock-feather eye (Hera's tribute) anchors the section.
  */
 export function Myth() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   return (
     <section id="myth" className="scroll-mt-16 border-t border-rule">
       <div className="mx-auto grid max-w-[90rem] gap-14 px-4 py-24 sm:px-8 lg:grid-cols-[1fr_22rem] lg:py-32">
         <div>
-          <h2 className="font-display display-wide max-w-4xl text-[clamp(2.2rem,5vw,4.5rem)] leading-[0.95]">{t.myth.title}</h2>
+          <h2 className="font-display display-wide max-w-4xl text-[clamp(2.2rem,5vw,4.5rem)] leading-[0.95]">{t('myth.title')}</h2>
           <div className="mt-12 max-w-3xl space-y-6 text-[clamp(1.15rem,1.8vw,1.5rem)] leading-relaxed">
-            {t.myth.story.map((p) => (
+            {t('myth.story', { returnObjects: true }).map((p) => (
               <ScrubText key={p} text={p} />
             ))}
           </div>
@@ -25,9 +25,9 @@ export function Myth() {
       </div>
 
       <div className="mx-auto max-w-[90rem] px-4 sm:px-8">
-        <h3 className="text-sm font-normal text-mist">{t.myth.mapTitle}</h3>
+        <h3 className="text-sm font-normal text-mist">{t('myth.mapTitle')}</h3>
         <ul className="mt-4 border-t border-paper/70">
-          {t.myth.map.map((row) => (
+          {t('myth.map', { returnObjects: true }).map((row) => (
             <li
               key={row.myth}
               className="group grid gap-2 border-b border-rule px-2 py-7 transition-colors duration-300 hover:bg-coal sm:grid-cols-[minmax(0,22rem)_1fr] sm:gap-10"
@@ -39,13 +39,13 @@ export function Myth() {
             </li>
           ))}
         </ul>
-        <p className="mt-14 max-w-4xl font-display text-[clamp(1.4rem,2.6vw,2.2rem)] leading-snug">{t.myth.moral}</p>
+        <p className="mt-14 max-w-4xl font-display text-[clamp(1.4rem,2.6vw,2.2rem)] leading-snug">{t('myth.moral')}</p>
       </div>
 
       <div className="mx-auto max-w-[90rem] px-4 py-24 sm:px-8">
-        <h3 className="font-display display-wide text-3xl">{t.myth.usesTitle}</h3>
+        <h3 className="font-display display-wide text-3xl">{t('myth.usesTitle')}</h3>
         <ul className="mt-8 grid gap-px border border-rule bg-rule sm:grid-cols-2">
-          {t.myth.uses.map((use) => (
+          {t('myth.uses', { returnObjects: true }).map((use) => (
             <UseCase key={use.name} name={use.name} body={use.body} />
           ))}
         </ul>

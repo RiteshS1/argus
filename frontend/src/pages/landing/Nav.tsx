@@ -1,23 +1,23 @@
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { LangToggle } from '../../components/ui/LangToggle'
 import { Wordmark } from '../../components/ui/Wordmark'
-import { useI18n } from '../../i18n'
 
 /** Fixed top bar. Transparent over the hero; gains a black backdrop once you scroll. */
 export function Nav() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const { scrollY } = useScroll()
   const [solid, setSolid] = useState(false)
   useMotionValueEvent(scrollY, 'change', (y) => setSolid(y > 40))
 
   const links = [
-    ['#myth', t.nav.what],
-    ['#how', t.nav.how],
-    ['#concepts', t.nav.concepts],
-    ['#faq', t.nav.faq],
+    ['#myth', t('nav.what')],
+    ['#how', t('nav.how')],
+    ['#concepts', t('nav.concepts')],
+    ['#faq', t('nav.faq')],
   ] as const
 
   return (
@@ -42,7 +42,7 @@ export function Nav() {
         <div className="flex items-center gap-3">
           <LangToggle />
           <Link to="/app" className="btn-primary hidden !px-4 !py-1.5 text-sm sm:inline-flex">
-            {t.common.openStudio}
+            {t('common.openStudio')}
           </Link>
         </div>
       </nav>

@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { NavLink, useParams } from 'react-router'
 
 import { CostCurve, PlainSummary, ScoreHistogram, UnitChart } from '../components/charts/MetricsCharts'
 import { ConfusionMatrix } from '../components/ConfusionMatrix'
 import { PRCurve } from '../components/PRCurve'
 import { Term } from '../components/ui/Tip'
-import { useI18n } from '../i18n'
 import { api } from '../lib/api'
 import { pct } from '../lib/labels'
 import { bestThreshold, confusionAt, prCurve, rates } from '../lib/metrics'
@@ -22,7 +22,7 @@ const PROFILE_KEYS: Profile[] = ['portrait', 'inspection']
  * which re-flags every unreviewed image.
  */
 export function MetricsPage() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const profile = (useParams().profile ?? 'portrait') as Profile
   const queryClient = useQueryClient()
   const { data } = useQuery({ queryKey: ['metrics', profile], queryFn: () => api.metrics(profile) })
@@ -58,14 +58,12 @@ export function MetricsPage() {
     },
   })
   const retrain = useMutation({ mutationFn: () => api.retrain(profile), onSuccess: refresh })
-
-  const m = t.metrics
   return (
     <div className="space-y-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display display-wide text-[clamp(2.2rem,4vw,3.6rem)] leading-[0.95]">{m.title}</h1>
-          <p className="mt-3 max-w-xl text-paper/75">{m.body}</p>
+          <h1 className="font-display display-wide text-[clamp(2.2rem,4vw,3.6rem)] leading-[0.95]">{t('metrics.title')}</h1>
+          <p className="mt-3 max-w-xl text-paper/75">{t('metrics.body')}</p>
         </div>
         <nav className="flex border border-paper/60" aria-label="Profile">
           {PROFILE_KEYS.map((p) => (
@@ -76,24 +74,24 @@ export function MetricsPage() {
                 `px-4 py-1.5 text-sm transition-colors ${isActive ? 'bg-accent text-ink' : 'text-paper hover:text-accent'}`
               }
             >
-              {t.profiles[p].name}
+              {t('profiles', { returnObjects: true })[p].name}
             </NavLink>
           ))}
         </nav>
       </header>
 
       <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
-        <legend className="mb-2 font-mono text-xs text-mist">{m.evaluateOn}</legend>
+        <legend className="mb-2 font-mono text-xs text-mist">{t('metrics.evaluateOn')}</legend>
         <Radio checked={source === 'seed'} onChange={() => setSource('seed')}>
-          {m.seed(data?.seed.length ?? 0)}
+          {t('metrics.seed', { n: data?.seed.length ?? 0 })}
         </Radio>
         <Radio checked={source === 'reviewed'} onChange={() => setSource('reviewed')}>
-          {m.reviewed(data?.reviewed.length ?? 0)}
+          {t('metrics.reviewed', { n: data?.reviewed.length ?? 0 })}
         </Radio>
       </fieldset>
 
       {points.length === 0 ? (
-        <p className="text-mist">{m.empty}</p>
+        <p className="text-mist">{t('metrics.empty')}</p>
       ) : (
         <>
           <PlainSummary c={confusion} threshold={threshold} />
@@ -101,8 +99,8 @@ export function MetricsPage() {
           <div className="grid gap-12 2xl:grid-cols-[3fr_2fr]">
             <section className="space-y-7" aria-label="Threshold controls">
             <Slider
-              label={<Term tip={m.tips.threshold}>{m.thresholdLabel}</Term>}
-              name={m.thresholdLabel}
+              label={<Term tip={t('metrics.tips.threshold')}>{t('metrics.thresholdLabel')}</Term>}
+              name={t('metrics.thresholdLabel')}
               value={threshold}
               display={pct(threshold)}
               onChange={setThreshold}
@@ -111,10 +109,10 @@ export function MetricsPage() {
               step={0.01}
             />
             <Slider
-              label={<Term tip={m.tips.cost}>{m.costLabel}</Term>}
-              name={m.costLabel}
+              label={<Term tip={t('metrics.tips.cost')}>{t('metrics.costLabel')}</Term>}
+              name={t('metrics.costLabel')}
               value={missCost}
-              display={m.costValue(missCost)}
+              display={t('metrics.costValue', { count: missCost })}
               onChange={setMissCost}
               min={1}
               max={20}
@@ -122,10 +120,10 @@ export function MetricsPage() {
             />
             <div className="flex flex-wrap items-center gap-3 border border-paper/60 p-4">
               <p className="mr-auto">
-                {m.suggestion} <span className="font-mono text-accent">{pct(recommended)}</span>
+                {t('metrics.suggestion')} <span className="font-mono text-accent">{pct(recommended)}</span>
               </p>
               <button type="button" onClick={() => setThreshold(Number(recommended.toFixed(2)))} className="btn-ghost !px-3 !py-1.5 text-sm">
-                {m.useSuggestion}
+                {t('metrics.useSuggestion')}
               </button>
               <button
                 type="button"
@@ -133,15 +131,15 @@ export function MetricsPage() {
                 onClick={() => apply.mutate()}
                 className="btn-primary !px-3 !py-1.5 text-sm"
               >
-                {apply.isPending ? m.applying : m.apply}
+                {apply.isPending ? t('metrics.applying') : t('metrics.apply')}
               </button>
             </div>
-            {apply.isSuccess && <p className="text-sm text-mist">{m.applied}</p>}
+            {apply.isSuccess && <p className="text-sm text-mist">{t('metrics.applied')}</p>}
 
             <dl className="grid grid-cols-3 border-y border-rule">
-              <Stat label={<Term tip={m.tips.precision}>{m.precision}</Term>} value={pct(r.precision)} />
-              <Stat label={<Term tip={m.tips.recall}>{m.recall}</Term>} value={pct(r.recall)} />
-              <Stat label={<Term tip={m.tips.f1}>{m.f1}</Term>} value={pct(r.f1)} />
+              <Stat label={<Term tip={t('metrics.tips.precision')}>{t('metrics.precision')}</Term>} value={pct(r.precision)} />
+              <Stat label={<Term tip={t('metrics.tips.recall')}>{t('metrics.recall')}</Term>} value={pct(r.recall)} />
+              <Stat label={<Term tip={t('metrics.tips.f1')}>{t('metrics.f1')}</Term>} value={pct(r.f1)} />
             </dl>
             </section>
             <UnitChart c={confusion} />
@@ -154,10 +152,10 @@ export function MetricsPage() {
 
           <div className="grid gap-12 xl:grid-cols-2">
             <ConfusionMatrix c={confusion} />
-            <section aria-label={m.curve} className="space-y-3">
+            <section aria-label={t('metrics.curve')} className="space-y-3">
               <h2 className="font-display text-lg">
-                <Term tip={m.tips.curve} side="bottom">
-                  {m.curve}
+                <Term tip={t('metrics.tips.curve')} side="bottom">
+                  {t('metrics.curve')}
                 </Term>
               </h2>
               <PRCurve curve={curve} current={{ precision: r.precision ?? 1, recall: r.recall ?? 0 }} />
@@ -182,20 +180,19 @@ function Versions({
   busy: boolean
   error: Error | null
 }) {
-  const { t } = useI18n()
-  const m = t.metrics
-  const [version, rows, human, lgbm, base, thr] = m.cols
+  const { t } = useTranslation()
+  const [version, rows, human, lgbm, base, thr] = t('metrics.cols', { returnObjects: true })
   return (
     <section aria-labelledby="versions-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="versions-heading" className="font-display display-wide text-2xl">
-            {m.versions}
+            {t('metrics.versions')}
           </h2>
-          <p className="mt-1 max-w-2xl text-sm text-paper/70">{m.versionsBody}</p>
+          <p className="mt-1 max-w-2xl text-sm text-paper/70">{t('metrics.versionsBody')}</p>
         </div>
         <button type="button" onClick={onRetrain} disabled={busy} className="btn-primary">
-          {busy ? m.retraining : m.retrain}
+          {busy ? t('metrics.retraining') : t('metrics.retrain')}
         </button>
       </div>
       {error && (
@@ -211,10 +208,10 @@ function Versions({
               <th className="py-3 pr-4 font-normal">{rows}</th>
               <th className="py-3 pr-4 font-normal">{human}</th>
               <th className="py-3 pr-4 font-normal">
-                <Term tip={<>{m.tips.auc} {m.tips.ap}</>}>{lgbm}</Term>
+                <Term tip={<>{t('metrics.tips.auc')} {t('metrics.tips.ap')}</>}>{lgbm}</Term>
               </th>
               <th className="py-3 pr-4 font-normal">{base}</th>
-              <th className="py-3 pr-4 font-normal">{m.vsBaseline}</th>
+              <th className="py-3 pr-4 font-normal">{t('metrics.vsBaseline')}</th>
               <th className="py-3 font-normal">{thr}</th>
             </tr>
           </thead>
@@ -222,7 +219,7 @@ function Versions({
             {versions.map((v) => (
               <tr key={v.id} className={`border-b border-rule transition-colors hover:bg-coal ${v.is_active ? 'text-paper' : 'text-paper/70'}`}>
                 <td className="py-3 pr-4">
-                  v{v.version} {v.is_active && <span className="ml-1 bg-accent px-1.5 text-xs text-ink">{m.active}</span>}
+                  v{v.version} {v.is_active && <span className="ml-1 bg-accent px-1.5 text-xs text-ink">{t('metrics.active')}</span>}
                 </td>
                 <td className="py-3 pr-4">{v.n_train}</td>
                 <td className="py-3 pr-4">{v.n_human}</td>

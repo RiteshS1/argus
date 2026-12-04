@@ -1,30 +1,35 @@
 /**
- * Pick the starting language. Pure (inputs in, locale out) so it is
- * unit-tested without a browser.
+ * Language detection settings for i18next-browser-languagedetector.
  *
- * Order of precedence:
- *   1. a choice the visitor made earlier with the toggle (saved locally);
- *   2. the browser's preferred languages, which reflect the visitor's OS
- *      and region settings (this is how "the country where it's viewed"
- *      is known without asking a geolocation service);
- *   3. the time zone, as a hint for Japanese devices set to English;
- *   4. English.
+ * Order of precedence (first supported language wins):
+ *   1. localStorage: a choice made earlier with the EN / 日本語 toggle;
+ *   2. navigator: the browser's preferred languages, which reflect the
+ *      visitor's OS and region settings (this is how "the country where
+ *      it's viewed" is known without a geolocation service);
+ *   3. timeZone: our own small detector, a hint for Japanese devices whose
+ *      browser is set to English;
+ *   then i18next's fallbackLng, English.
  */
+import type { CustomDetector } from 'i18next-browser-languagedetector'
+
 export const LOCALES = ['en', 'ja'] as const
 export type Locale = (typeof LOCALES)[number]
+export const STORAGE_KEY = 'argus.locale'
 
-const isLocale = (value: unknown): value is Locale => LOCALES.includes(value as Locale)
+/** Pure, so it is unit-tested: an IANA time zone → a locale hint (or none). */
+export function localeFromTimeZone(timeZone: string | undefined): Locale | undefined {
+  return timeZone === 'Asia/Tokyo' ? 'ja' : undefined
+}
 
-export function detectLocale(input: {
-  saved: string | null
-  languages: readonly string[]
-  timeZone: string | undefined
-}): Locale {
-  if (isLocale(input.saved)) return input.saved
-  for (const tag of input.languages) {
-    const base = tag.toLowerCase().split('-')[0] // "ja-JP" → "ja"
-    if (isLocale(base)) return base
-  }
-  if (input.timeZone === 'Asia/Tokyo') return 'ja'
-  return 'en'
+/** Plugs `localeFromTimeZone` into the detector's lookup chain. */
+export const timeZoneDetector: CustomDetector = {
+  name: 'timeZone',
+  lookup: () => localeFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
+}
+
+export const detectionOptions = {
+  order: ['localStorage', 'navigator', 'timeZone'],
+  lookupLocalStorage: STORAGE_KEY,
+  caches: ['localStorage'], // remember the language across visits
+  convertDetectedLanguage: (lng: string) => lng.split('-')[0], // "ja-JP" → "ja"
 }

@@ -1,17 +1,16 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useState } from 'react'
-
-import { useI18n } from '../../i18n'
+import { useTranslation } from 'react-i18next'
 
 /** Accordion FAQ. Each answer animates its height open and closed. */
 export function Faq() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   return (
     <section id="faq" className="scroll-mt-16 border-t border-rule">
       <div className="mx-auto grid max-w-[90rem] gap-10 px-4 py-24 sm:px-8 lg:grid-cols-[1fr_2fr] lg:py-32">
-        <h2 className="font-display display-wide text-[clamp(2.2rem,5vw,4.5rem)] leading-[0.95]">{t.faq.title}</h2>
+        <h2 className="font-display display-wide text-[clamp(2.2rem,5vw,4.5rem)] leading-[0.95]">{t('faq.title')}</h2>
         <ul className="border-t border-paper/70">
-          {t.faq.items.map((item) => (
+          {t('faq.items', { returnObjects: true }).map((item) => (
             <Item key={item.q} q={item.q} a={item.a} />
           ))}
         </ul>

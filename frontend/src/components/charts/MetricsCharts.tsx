@@ -9,8 +9,8 @@
  * false alert = audit, correctly passed = tn. Text stays in text colours.
  */
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { useI18n } from '../../i18n'
 import { pct } from '../../lib/labels'
 import { costCurve, histogram, per100, type Confusion } from '../../lib/metrics'
 import type { ScorePoint } from '../../lib/types'
@@ -22,19 +22,18 @@ const FILL: Record<Outcome, string> = { tp: 'bg-pass', fn: 'bg-flag', fp: 'bg-au
 
 /** The current threshold in four sentences, each led by its number. */
 export function PlainSummary({ c, threshold }: { c: Confusion; threshold: number }) {
-  const { t } = useI18n()
-  const s = t.metrics.plain
+  const { t } = useTranslation()
   const total = c.tp + c.fp + c.fn + c.tn
   const rows: [number, string, string][] = [
-    [c.tp + c.fp, s.flagged(total), 'bg-accent'],
-    [c.tp, s.caught(c.tp + c.fn), 'bg-pass'],
-    [c.fn, s.missed, 'bg-flag'],
-    [c.fp, s.falseAlerts, 'bg-audit'],
+    [c.tp + c.fp, t('metrics.plain.flagged', { total }), 'bg-accent'],
+    [c.tp, t('metrics.plain.caught', { issues: c.tp + c.fn }), 'bg-pass'],
+    [c.fn, t('metrics.plain.missed'), 'bg-flag'],
+    [c.fp, t('metrics.plain.falseAlerts'), 'bg-audit'],
   ]
   return (
     <section aria-labelledby="plain-heading" className="border border-rule bg-coal p-5">
       <h2 id="plain-heading" className="text-sm text-mist">
-        {s.title(pct(threshold))}
+        {t('metrics.plain.title', { value: pct(threshold) })}
       </h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {rows.map(([n, text, swatch]) => (
@@ -51,19 +50,18 @@ export function PlainSummary({ c, threshold }: { c: Confusion; threshold: number
 
 /** 100 squares split between the four outcomes; hovering a legend row highlights its squares. */
 export function UnitChart({ c }: { c: Confusion }) {
-  const { t } = useI18n()
-  const m = t.metrics
+  const { t } = useTranslation()
   const [focus, setFocus] = useState<Outcome | null>(null)
   const shares = per100(c)
   const squares = ORDER.flatMap((k) => Array.from({ length: shares[k] }, () => k))
-  const summary = ORDER.map((k) => `${m.matrix[k][0]}: ${shares[k]}`).join(', ')
+  const summary = ORDER.map((k) => `${t('metrics.matrix', { returnObjects: true })[k][0]}: ${shares[k]}`).join(', ')
 
   return (
     <section aria-labelledby="unit-heading">
       <h2 id="unit-heading" className="font-display text-lg">
-        {m.per100Title}
+        {t('metrics.per100Title')}
       </h2>
-      <p className="mt-1 text-sm text-paper/70">{m.per100Body}</p>
+      <p className="mt-1 text-sm text-paper/70">{t('metrics.per100Body')}</p>
       <div className="mt-4 flex flex-wrap items-start gap-6">
         <div role="img" aria-label={summary} className="grid w-56 grid-cols-10 gap-0.5">
           {squares.map((k, i) => (
@@ -82,7 +80,7 @@ export function UnitChart({ c }: { c: Confusion }) {
               className="flex cursor-default items-center gap-2 rounded-sm px-1.5 py-1 transition-colors hover:bg-smoke"
             >
               <span className={`size-3 shrink-0 ${FILL[k]}`} aria-hidden="true" />
-              <span className="flex-1">{m.matrix[k][0]}</span>
+              <span className="flex-1">{t('metrics.matrix', { returnObjects: true })[k][0]}</span>
               <span className="font-mono tabular-nums">{shares[k]}</span>
               <span className="w-14 text-right font-mono text-xs text-mist tabular-nums">({c[k]})</span>
             </li>
@@ -101,8 +99,7 @@ const TICKS = [0, 0.25, 0.5, 0.75, 1]
 
 /** Mirrored histogram: real problems above the axis, fine photos below, threshold as a line. */
 export function ScoreHistogram({ points, threshold }: { points: ScorePoint[]; threshold: number }) {
-  const { t } = useI18n()
-  const m = t.metrics
+  const { t } = useTranslation()
   const bins = useMemo(() => histogram(points, 20), [points])
   const [hover, setHover] = useState<number | null>(null)
   const max = Math.max(1, ...bins.map((b) => Math.max(b.issue, b.fine)))
@@ -115,12 +112,12 @@ export function ScoreHistogram({ points, threshold }: { points: ScorePoint[]; th
   return (
     <section aria-labelledby="hist-heading">
       <h2 id="hist-heading" className="font-display text-lg">
-        {m.histTitle}
+        {t('metrics.histTitle')}
       </h2>
-      <p className="mt-1 max-w-xl text-sm text-paper/70">{m.histBody}</p>
-      <Legend items={[['bg-flag', m.histIssue], ['bg-tn', m.histFine]]} />
+      <p className="mt-1 max-w-xl text-sm text-paper/70">{t('metrics.histBody')}</p>
+      <Legend items={[['bg-flag', t('metrics.histIssue')], ['bg-tn', t('metrics.histFine')]]} />
       <div className="relative mt-2">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={m.histTitle} onMouseLeave={() => setHover(null)}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('metrics.histTitle')} onMouseLeave={() => setHover(null)}>
           {/* Flagged region: everything at or right of the threshold. */}
           <rect x={x(threshold)} y={PAD.t} width={x(1) - x(threshold)} height={H - PAD.t - PAD.b} fill="var(--color-accent)" opacity={0.06} />
           {bins.map((b, i) => {
@@ -144,19 +141,18 @@ export function ScoreHistogram({ points, threshold }: { points: ScorePoint[]; th
         </svg>
         {hb && (
           <p className="pointer-events-none absolute right-0 top-0 border border-rule bg-ink px-2 py-1 font-mono text-xs">
-            {m.binTip(hb.from.toFixed(2), hb.to.toFixed(2), hb.issue, hb.fine)}
+            {t('metrics.binTip', { from: hb.from.toFixed(2), to: hb.to.toFixed(2), issue: hb.issue, fine: hb.fine })}
           </p>
         )}
       </div>
-      <p className="text-center font-mono text-xs text-mist">{m.histAxis} →</p>
+      <p className="text-center font-mono text-xs text-mist">{t('metrics.histAxis')} →</p>
     </section>
   )
 }
 
 /** Expected cost by threshold; the minimum is the suggestion, the dot is the current slider. */
 export function CostCurve({ points, missCost, threshold }: { points: ScorePoint[]; missCost: number; threshold: number }) {
-  const { t } = useI18n()
-  const m = t.metrics
+  const { t } = useTranslation()
   const curve = useMemo(() => costCurve(points, missCost), [points, missCost])
   const [hover, setHover] = useState<number | null>(null)
   const max = Math.max(1, ...curve.map((p) => p.cost))
@@ -176,12 +172,12 @@ export function CostCurve({ points, missCost, threshold }: { points: ScorePoint[
   return (
     <section aria-labelledby="cost-heading">
       <h2 id="cost-heading" className="font-display text-lg">
-        {m.costTitle}
+        {t('metrics.costTitle')}
       </h2>
-      <p className="mt-1 max-w-xl text-sm text-paper/70">{m.costBody(missCost)}</p>
-      <Legend items={[['bg-paper', m.you], ['bg-pass', m.best]]} />
+      <p className="mt-1 max-w-xl text-sm text-paper/70">{t('metrics.costBody', { k: missCost })}</p>
+      <Legend items={[['bg-paper', t('metrics.you')], ['bg-pass', t('metrics.best')]]} />
       <div className="relative mt-2">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={m.costTitle} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('metrics.costTitle')} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
           {TICKS.map((v) => (
             <g key={v}>
               <line x1={x(v)} x2={x(v)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-rule)" strokeDasharray="2 4" />
@@ -197,11 +193,11 @@ export function CostCurve({ points, missCost, threshold }: { points: ScorePoint[
         </svg>
         {hp && (
           <p className="pointer-events-none absolute right-0 top-0 border border-rule bg-ink px-2 py-1 font-mono text-xs">
-            {m.costTip(pct(hp.threshold), hp.cost)}
+            {t('metrics.costTip', { value: pct(hp.threshold), c: hp.cost })}
           </p>
         )}
       </div>
-      <p className="text-center font-mono text-xs text-mist">{t.metrics.thresholdLabel} →</p>
+      <p className="text-center font-mono text-xs text-mist">{t('metrics.thresholdLabel')} →</p>
     </section>
   )
 }

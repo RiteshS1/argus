@@ -1,4 +1,5 @@
-import { useI18n } from '../i18n'
+import { useTranslation } from 'react-i18next'
+
 import { featureLabel } from '../lib/labels'
 import type { ShapItem } from '../lib/types'
 
@@ -8,7 +9,7 @@ import type { ShapItem } from '../lib/types'
  * pushed it toward *fine*. Lengths are relative to the largest impact.
  */
 export function ShapBars({ items }: { items: ShapItem[] }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const max = Math.max(...items.map((i) => Math.abs(i.contribution)), 1e-9)
   return (
     <ul className="space-y-2">
@@ -31,7 +32,7 @@ export function ShapBars({ items }: { items: ShapItem[] }) {
               />
             </div>
             <span className="sr-only">
-              {towardIssue ? t.review.towardIssue : t.review.towardFine}: {Math.abs(item.contribution).toFixed(2)}
+              {towardIssue ? t('review.towardIssue') : t('review.towardFine')}: {Math.abs(item.contribution).toFixed(2)}
             </span>
           </li>
         )

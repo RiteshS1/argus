@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
-import { useI18n } from '../../i18n'
+import { useLocale } from '../../i18n'
 import { LOCALES } from '../../i18n/detect'
 
 const SHORT = { en: 'EN', ja: '日本語' } as const
@@ -10,9 +11,12 @@ const SHORT = { en: 'EN', ja: '日本語' } as const
  * active language (shared `layoutId` lets Motion animate between buttons).
  */
 export function LangToggle() {
-  const { locale, setLocale, t } = useI18n()
+  const { t, i18n } = useTranslation()
+  const locale = useLocale()
+  // changeLanguage also caches the choice in localStorage (detector `caches`).
+  const setLocale = (l: string) => void i18n.changeLanguage(l)
   return (
-    <div role="group" aria-label={t.common.switchLanguage} translate="no" className="flex border border-paper/60 text-sm">
+    <div role="group" aria-label={t('common.switchLanguage')} translate="no" className="flex border border-paper/60 text-sm">
       {LOCALES.map((l) => (
         <button
           key={l}

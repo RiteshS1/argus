@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { useI18n } from '../../i18n'
-import type { Dict } from '../../i18n/en'
+import type en from '../../i18n/locales/en.json'
 
-export type NotesKey = keyof Dict['notes']
+export type NotesKey = keyof typeof en.notes
 
 /**
  * Concept explainer for the current screen: formulas and the reasoning
@@ -12,20 +12,19 @@ export type NotesKey = keyof Dict['notes']
  * sidebar short.
  */
 export function FieldNotes({ page }: { page: NotesKey }) {
-  const { t } = useI18n()
-  const notes = t.notes[page]
+  const { t } = useTranslation()
   // Remember the open note per page; a new page starts with its first note open.
   const [open, setOpen] = useState<Record<string, number>>({})
   const current = open[page] ?? 0
 
   return (
-    <section aria-labelledby="notes-heading">
-      <h2 id="notes-heading" className="flex items-center gap-2 font-mono text-xs font-normal text-mist">
+    <section aria-labelledby="t('notes', { returnObjects: true })[page]-heading">
+      <h2 id="t('notes', { returnObjects: true })[page]-heading" className="flex items-center gap-2 font-mono text-xs font-normal text-mist">
         <span className="size-1.5 bg-accent" aria-hidden="true" />
-        {t.studio.notesTitle}
+        {t('studio.notesTitle')}
       </h2>
       <ul className="mt-3 border-t border-rule">
-        {notes.map((note, i) => {
+        {t('notes', { returnObjects: true })[page].map((note, i) => {
           const expanded = i === current
           return (
             <li key={note.name} className="border-b border-rule">

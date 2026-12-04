@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 
-import { useI18n } from '../../i18n'
+import { useLocale } from '../../i18n'
 import { gsap, useGSAP } from '../../lib/gsap'
 import { splitForReveal } from '../../lib/text'
 
@@ -10,7 +10,7 @@ import { splitForReveal } from '../../lib/text'
  * Scrubbed (tied to scroll position), so scrolling back reverses it.
  */
 export function ScrubText({ text, className = '' }: { text: string; className?: string }) {
-  const { locale } = useI18n()
+  const locale = useLocale()
   const root = useRef<HTMLParagraphElement>(null)
 
   useGSAP(

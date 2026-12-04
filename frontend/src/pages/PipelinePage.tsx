@@ -1,9 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { useI18n } from '../i18n'
+import type en from '../i18n/locales/en.json'
 import { api } from '../lib/api'
+
+/** A step of the flow; its copy lives under `pipeline.nodes` in the locale files. */
+type NodeId = keyof typeof en.pipeline.nodes
 
 /** What kind of actor a step is; sets its colour stripe (see the legend). */
 type Kind = 'human' | 'backend' | 'cv' | 'ml' | 'decide'
@@ -40,8 +44,7 @@ const EXAMPLE: FlowCounts = { total: 10, flagged: 4, audit: 1, passed: 5 }
  * *their* data, not a made-up one.
  */
 export function PipelinePage() {
-  const { t } = useI18n()
-  const p = t.pipeline
+  const { t } = useTranslation()
   const [open, setOpen] = useState<string | null>('upload')
   const { data: batches } = useQuery({ queryKey: ['batches'], queryFn: api.batches })
 
@@ -51,43 +54,43 @@ export function PipelinePage() {
     : EXAMPLE
 
   // `slot` keeps the two "Image quality" boxes (one per lane) independent.
-  const node = (id: string, kind: Kind, slot = id) => (
+  const node = (id: NodeId, kind: Kind, slot: string = id) => (
     <Step id={id} kind={kind} open={open === slot} onToggle={() => setOpen(open === slot ? null : slot)} />
   )
 
   return (
     <div className="space-y-10">
       <header className="max-w-3xl">
-        <h1 className="font-display display-wide text-[clamp(2.2rem,4vw,3.6rem)] leading-[0.95]">{p.title}</h1>
-        <p className="mt-3 text-paper/75">{p.body}</p>
-        <p className="mt-2 font-mono text-xs text-mist">{latest ? p.live(latest.total) : p.example}</p>
+        <h1 className="font-display display-wide text-[clamp(2.2rem,4vw,3.6rem)] leading-[0.95]">{t('pipeline.title')}</h1>
+        <p className="mt-3 text-paper/75">{t('pipeline.body')}</p>
+        <p className="mt-2 font-mono text-xs text-mist">{latest ? t('pipeline.live', { n: latest.total }) : t('pipeline.example')}</p>
       </header>
 
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-paper/80" aria-label="Legend">
         {(Object.keys(KIND_SWATCH) as Kind[]).map((k) => (
           <li key={k} className="flex items-center gap-2">
             <span className={`size-3 ${KIND_SWATCH[k]}`} aria-hidden="true" />
-            {p.legend[k]}
+            {t('pipeline.legend', { returnObjects: true })[k]}
           </li>
         ))}
       </ul>
 
       <div className="mx-auto flex max-w-3xl flex-col items-stretch">
         {node('upload', 'human')}
-        <Edge label={p.edges.photos(counts.total)} />
+        <Edge label={t('pipeline.edges.photos', { n: counts.total })} />
         {node('server', 'backend')}
-        <Edge label={p.edges.oneByOne} />
+        <Edge label={t('pipeline.edges.oneByOne')} />
         {node('gate', 'backend')}
         <Edge />
 
         {/* The profile splits the flow into two lanes of checks. */}
         <div className="grid gap-4 border border-dashed border-rule p-4 sm:grid-cols-2">
-          <Lane title={p.lanes.portrait}>
+          <Lane title={t('pipeline.lanes.portrait')}>
             {node('quality', 'cv')}
             <Edge short />
             {node('faces', 'cv')}
           </Lane>
-          <Lane title={p.lanes.inspection}>
+          <Lane title={t('pipeline.lanes.inspection')}>
             {node('quality', 'cv', 'quality-inspection')}
             <Edge short />
             {node('ocr', 'cv')}
@@ -97,24 +100,24 @@ export function PipelinePage() {
         </div>
         <p className="mt-3 flex items-start gap-2 text-xs text-mist">
           <span className="mt-1 size-2 shrink-0 animate-pulse rounded-full bg-accent" aria-hidden="true" />
-          {p.sse}
+          {t('pipeline.sse')}
         </p>
 
-        <Edge label={p.edges.features} />
+        <Edge label={t('pipeline.edges.features')} />
         {node('features', 'backend')}
-        <Edge label={p.edges.score} />
+        <Edge label={t('pipeline.edges.score')} />
         {node('meta', 'ml')}
         <Edge />
         <Decision counts={counts} />
-        <Edge label={p.edges.toReview(counts.flagged + counts.audit)} />
+        <Edge label={t('pipeline.edges.toReview', { n: counts.flagged + counts.audit })} />
         {node('review', 'human')}
-        <Edge label={p.edges.labels} />
+        <Edge label={t('pipeline.edges.labels')} />
         {node('retrain', 'ml')}
 
         {/* The loop back to the model: the human-in-the-loop part. */}
         <div className="mt-4 flex items-center gap-3 border border-dashed border-ml/60 px-4 py-3 text-sm text-paper/85">
           <span aria-hidden="true" className="font-mono text-lg text-ml">↺</span>
-          {p.loop}
+          {t('pipeline.loop')}
         </div>
       </div>
 
@@ -124,9 +127,9 @@ export function PipelinePage() {
 }
 
 /** One step of the flow. Click to expand its stack, code path and output. */
-function Step({ id, kind, open, onToggle }: { id: string; kind: Kind; open: boolean; onToggle: () => void }) {
-  const { t } = useI18n()
-  const n = t.pipeline.nodes[id]
+function Step({ id, kind, open, onToggle }: { id: NodeId; kind: Kind; open: boolean; onToggle: () => void }) {
+  const { t } = useTranslation()
+  const n = t('pipeline.nodes', { returnObjects: true })[id]
   return (
     <div
       className={`border border-l-4 bg-coal transition-colors duration-200 ${KIND_BORDER[kind]} ${
@@ -151,7 +154,7 @@ function Step({ id, kind, open, onToggle }: { id: string; kind: Kind; open: bool
             transition={{ duration: 0.25 }}
             className="grid gap-x-4 gap-y-2 overflow-hidden px-4 text-sm sm:grid-cols-[7rem_1fr]"
           >
-            <dt className="text-mist">{t.pipeline.stack}</dt>
+            <dt className="text-mist">{t('pipeline.stack')}</dt>
             <dd className="flex flex-wrap gap-1.5">
               {n.tech.map((tech) => (
                 <span key={tech} className="border border-rule bg-smoke px-2 py-0.5 text-xs">
@@ -159,9 +162,9 @@ function Step({ id, kind, open, onToggle }: { id: string; kind: Kind; open: bool
                 </span>
               ))}
             </dd>
-            <dt className="text-mist">{t.pipeline.code}</dt>
+            <dt className="text-mist">{t('pipeline.code')}</dt>
             <dd className="break-all font-mono text-xs text-accent">{n.code}</dd>
-            <dt className="pb-4 text-mist">{t.pipeline.output}</dt>
+            <dt className="pb-4 text-mist">{t('pipeline.output')}</dt>
             <dd className="pb-4 font-mono text-xs">{n.output}</dd>
           </motion.dl>
         )}
@@ -200,20 +203,19 @@ function Lane({ title, children }: { title: string; children: ReactNode }) {
  *   otherwise → Passed
  */
 function Decision({ counts }: { counts: FlowCounts }) {
-  const { t } = useI18n()
-  const d = t.pipeline.decision
+  const { t } = useTranslation()
   return (
     <div className="grid grid-cols-[8.5rem_1fr] items-center gap-x-4 gap-y-3 sm:grid-cols-[11rem_1fr]">
-      <Diamond text={d.question} />
-      <Outcome arrow={d.yes} title={d.flagged} body={d.flaggedBody} count={counts.flagged} tone="flag" />
-      <p className="justify-self-center font-mono text-xs text-mist">↓ {d.no}</p>
+      <Diamond text={t('pipeline.decision.question')} />
+      <Outcome arrow={t('pipeline.decision.yes')} title={t('pipeline.decision.flagged')} body={t('pipeline.decision.flaggedBody')} count={counts.flagged} tone="flag" />
+      <p className="justify-self-center font-mono text-xs text-mist">↓ {t('pipeline.decision.no')}</p>
       <span />
-      <Diamond text={d.random} />
-      <Outcome arrow={d.yes} title={d.audit} body={d.auditBody} count={counts.audit} tone="audit" />
-      <p className="justify-self-center font-mono text-xs text-mist">↓ {d.no}</p>
+      <Diamond text={t('pipeline.decision.random')} />
+      <Outcome arrow={t('pipeline.decision.yes')} title={t('pipeline.decision.audit')} body={t('pipeline.decision.auditBody')} count={counts.audit} tone="audit" />
+      <p className="justify-self-center font-mono text-xs text-mist">↓ {t('pipeline.decision.no')}</p>
       <span />
       <span />
-      <Outcome title={d.passed} body={d.passedBody} count={counts.passed} tone="tn" />
+      <Outcome title={t('pipeline.decision.passed')} body={t('pipeline.decision.passedBody')} count={counts.passed} tone="tn" />
     </div>
   )
 }
@@ -248,18 +250,17 @@ function Outcome(props: { arrow?: string; title: string; body: string; count: nu
 
 /** How every review outcome turns into a training label (or doesn't). */
 function LabelsTable() {
-  const { t } = useI18n()
-  const p = t.pipeline
+  const { t } = useTranslation()
   return (
     <section aria-labelledby="labels-heading" className="mx-auto max-w-3xl">
       <h2 id="labels-heading" className="font-display display-wide text-2xl">
-        {p.labelsTitle}
+        {t('pipeline.labelsTitle')}
       </h2>
       <div className="mt-4 overflow-x-auto border-t border-paper/40">
         <table className="w-full text-left text-sm">
           <thead className="text-xs text-mist">
             <tr className="border-b border-rule">
-              {p.labelsCols.map((c) => (
+              {t('pipeline.labelsCols', { returnObjects: true }).map((c) => (
                 <th key={c} className="py-2 pr-4 font-normal">
                   {c}
                 </th>
@@ -267,7 +268,7 @@ function LabelsTable() {
             </tr>
           </thead>
           <tbody>
-            {p.labels.map(([model, you, label, meaning]) => (
+            {t('pipeline.labels', { returnObjects: true }).map(([model, you, label, meaning]) => (
               <tr key={model + you} className="border-b border-rule transition-colors hover:bg-coal">
                 <td className="py-2.5 pr-4">{model}</td>
                 <td className="py-2.5 pr-4">{you}</td>

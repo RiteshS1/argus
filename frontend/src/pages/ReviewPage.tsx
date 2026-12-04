@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { ImageOverlay } from '../components/ImageOverlay'
 import { ShapBars } from '../components/ShapBars'
 import { Term } from '../components/ui/Tip'
 import { Viewfinder } from '../components/ui/Viewfinder'
-import { useI18n } from '../i18n'
 import { api, urls } from '../lib/api'
 import { pct, reasonLabel } from '../lib/labels'
 import type { Decision, ImageDetail, ImageSummary } from '../lib/types'
@@ -31,7 +31,7 @@ function choicesFor(image: ImageSummary): { decision: Decision; key: string }[] 
  * After a decision the queue jumps to the next unreviewed image.
  */
 export function ReviewPage() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const batchId = Number(useParams().batchId)
   const queryClient = useQueryClient()
   const [index, setIndex] = useState(0)
@@ -82,13 +82,13 @@ export function ReviewPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [current, decide, queue.length])
 
-  if (isLoading) return <p className="font-mono text-sm text-mist">{t.review.loading}</p>
+  if (isLoading) return <p className="font-mono text-sm text-mist">{t('review.loading')}</p>
   if (queue.length === 0)
     return (
       <p className="text-mist">
-        {t.review.empty}{' '}
+        {t('review.empty')}{' '}
         <Link to="/app" className="text-accent underline">
-          {t.review.back}
+          {t('review.back')}
         </Link>
       </p>
     )
@@ -97,12 +97,12 @@ export function ReviewPage() {
 
   return (
     <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <section aria-label={t.review.queue} className="min-w-0 space-y-6">
+      <section aria-label={t('review.queue')} className="min-w-0 space-y-6">
         <div className="flex items-center justify-between gap-4 font-mono text-xs text-mist">
-          <span>{t.review.progress(reviewed, queue.length)}</span>
+          <span>{t('review.progress', { done: reviewed, total: queue.length })}</span>
           <span>
-            {t.review.keys}
-            {detail?.has_heatmap && <> / {t.review.heatmap(showHeatmap)}</>}
+            {t('review.keys')}
+            {detail?.has_heatmap && <> / {t(showHeatmap ? 'review.heatmapOn' : 'review.heatmapOff')}</>}
           </span>
         </div>
         <div className="h-1 bg-rule" aria-hidden="true">
@@ -126,9 +126,9 @@ export function ReviewPage() {
             animate={{ opacity: 1, y: 0 }}
             className="border border-pass p-5"
           >
-            <p>{t.review.complete}</p>
+            <p>{t('review.complete')}</p>
             <Link to={`/app/metrics/${batch.profile}`} className="btn-primary mt-4">
-              {t.review.toMetrics}
+              {t('review.toMetrics')}
             </Link>
           </motion.div>
         )}
@@ -146,9 +146,9 @@ function QueueStrip({
   index: number
   onSelect: (i: number) => void
 }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   return (
-    <nav aria-label={t.review.queue} className="flex gap-2 overflow-x-auto pb-2">
+    <nav aria-label={t('review.queue')} className="flex gap-2 overflow-x-auto pb-2">
       {queue.map((im, i) => (
         <button
           key={im.id}
@@ -168,7 +168,7 @@ function QueueStrip({
             aria-hidden="true"
             className={`absolute right-0.5 top-0.5 size-2 ${im.decision ? 'bg-paper' : im.flagged ? 'bg-flag' : 'bg-audit'}`}
           />
-          {im.decision && <span className="sr-only">{t.review.reviewed}</span>}
+          {im.decision && <span className="sr-only">{t('review.reviewed')}</span>}
         </button>
       ))}
     </nav>
@@ -186,7 +186,7 @@ function Verdict({
   onDecide: (d: Decision) => void
   busy: boolean
 }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const score = image.meta_score ?? 0
   return (
     <>
@@ -194,8 +194,8 @@ function Verdict({
         <p className={`inline-block px-2 py-0.5 font-mono text-xs text-ink ${image.flagged ? 'bg-flag' : 'bg-audit'}`}>
           #{image.position + 1}
         </p>
-        <h1 className="mt-3 font-display display-wide text-2xl">{image.flagged ? t.review.flaggedTitle : t.review.auditTitle}</h1>
-        <p className="mt-1 text-sm text-paper/75">{image.flagged ? t.review.flaggedBody : t.review.auditBody}</p>
+        <h1 className="mt-3 font-display display-wide text-2xl">{image.flagged ? t('review.flaggedTitle') : t('review.auditTitle')}</h1>
+        <p className="mt-1 text-sm text-paper/75">{image.flagged ? t('review.flaggedBody') : t('review.auditBody')}</p>
       </div>
 
       <ScoreBar score={score} threshold={detail.threshold} />
@@ -212,7 +212,7 @@ function Verdict({
 
       <div>
         <h2 className="mb-3 text-base">
-          <Term tip={t.review.driversTip}>{t.review.drivers}</Term>
+          <Term tip={t('review.driversTip')}>{t('review.drivers')}</Term>
         </h2>
         <ShapBars items={detail.explanation} />
       </div>
@@ -238,7 +238,7 @@ function Verdict({
                     : 'border-paper/60 hover:border-pass'
               }`}
             >
-              <span className="block">{t.decisions[decision]}</span>
+              <span className="block">{t('decisions', { returnObjects: true })[decision]}</span>
               <kbd className={`font-mono text-sm ${chosen ? 'text-ink/70' : 'text-mist'}`}>{key.toUpperCase()}</kbd>
             </button>
           )
@@ -250,12 +250,12 @@ function Verdict({
 
 /** Score on a 0–1 track with a tick at the flagging threshold. */
 function ScoreBar({ score, threshold }: { score: number; threshold: number }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const over = score >= threshold
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <span className="font-mono text-xs text-mist">{t.review.score}</span>
+        <span className="font-mono text-xs text-mist">{t('review.score')}</span>
         <span className={`font-display display-wide text-4xl ${over ? 'text-flag' : 'text-pass'}`}>{pct(score)}</span>
       </div>
       <div
@@ -264,7 +264,7 @@ function ScoreBar({ score, threshold }: { score: number; threshold: number }) {
         aria-valuemin={0}
         aria-valuemax={1}
         aria-valuenow={score}
-        aria-label={t.review.score}
+        aria-label={t('review.score')}
       >
         <motion.div
           className={`h-full ${over ? 'bg-flag' : 'bg-pass'}`}
@@ -274,7 +274,7 @@ function ScoreBar({ score, threshold }: { score: number; threshold: number }) {
         />
         <div className="absolute -bottom-1.5 -top-1.5 w-0.5 bg-paper" style={{ left: pct(threshold, 1) }} />
       </div>
-      <p className="mt-1 text-right font-mono text-xs text-mist">{t.review.threshold(pct(threshold))}</p>
+      <p className="mt-1 text-right font-mono text-xs text-mist">{t('review.threshold', { value: pct(threshold) })}</p>
     </div>
   )
 }

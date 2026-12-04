@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { useId, useState, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 
 import { Eye } from '../components/ui/Eye'
 import { Tip } from '../components/ui/Tip'
-import { useI18n } from '../i18n'
 import { api } from '../lib/api'
 import type { Batch, Profile } from '../lib/types'
 
@@ -15,7 +15,7 @@ const PROFILE_KEYS: Profile[] = ['portrait', 'inspection']
 
 /** Studio home: pick a profile, drop photos (or run a demo batch), see recent batches. */
 export function UploadPage() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [profile, setProfile] = useState<Profile>('portrait')
   const [files, setFiles] = useState<File[]>([])
@@ -29,19 +29,19 @@ export function UploadPage() {
   return (
     <div className="grid gap-12 xl:grid-cols-[1fr_20rem]">
       <section>
-        <h1 className="font-display display-wide text-[clamp(2.2rem,4vw,3.6rem)] leading-[0.95]">{t.upload.title}</h1>
-        <p className="mt-3 max-w-xl text-paper/75">{t.upload.body}</p>
+        <h1 className="font-display display-wide text-[clamp(2.2rem,4vw,3.6rem)] leading-[0.95]">{t('upload.title')}</h1>
+        <p className="mt-3 max-w-xl text-paper/75">{t('upload.body')}</p>
 
         <ProfilePicker value={profile} onChange={setProfile} />
         <DropZone files={files} onFiles={setFiles} />
 
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <button type="button" disabled={files.length === 0 || busy} onClick={() => upload.mutate()} className="btn-primary">
-            {upload.isPending ? t.upload.uploading : t.upload.scan(files.length)}
+            {upload.isPending ? t('upload.uploading') : t('upload.scan', { count: files.length })}
           </button>
-          <Tip label={t.upload.demoTip}>
+          <Tip label={t('upload.demoTip')}>
             <button type="button" disabled={busy} onClick={() => demo.mutate()} className="btn-ghost">
-              {demo.isPending ? t.upload.starting : t.upload.demo(t.profiles[profile].name)}
+              {demo.isPending ? t('upload.starting') : t('upload.demo', { profile: t(`profiles.${profile}.name`).toLowerCase() })}
             </button>
           </Tip>
         </div>
@@ -58,10 +58,10 @@ export function UploadPage() {
 }
 
 function ProfilePicker({ value, onChange }: { value: Profile; onChange: (p: Profile) => void }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   return (
     <fieldset className="mt-10">
-      <legend className="mb-3 font-mono text-xs text-mist">{t.upload.profileLegend}</legend>
+      <legend className="mb-3 font-mono text-xs text-mist">{t('upload.profileLegend')}</legend>
       <div className="grid gap-4 sm:grid-cols-2">
         {PROFILE_KEYS.map((p) => {
           const selected = value === p
@@ -76,13 +76,13 @@ function ProfilePicker({ value, onChange }: { value: Profile; onChange: (p: Prof
             >
               <input type="radio" name="profile" value={p} checked={selected} onChange={() => onChange(p)} className="sr-only" />
               <span className="flex items-start justify-between gap-3">
-                <span className="font-display display-wide text-2xl">{t.profiles[p].name}</span>
+                <span className="font-display display-wide text-2xl">{t('profiles', { returnObjects: true })[p].name}</span>
                 <Eye state={selected ? 'looking' : 'closed'} size={26} />
               </span>
-              <span className="mt-1 block text-sm text-mist">{t.profiles[p].example}</span>
+              <span className="mt-1 block text-sm text-mist">{t('profiles', { returnObjects: true })[p].example}</span>
               <span className="mt-4 block text-sm text-paper/80">
-                <span className="font-mono text-xs text-accent">{t.upload.checksLabel} </span>
-                {t.profiles[p].checks}
+                <span className="font-mono text-xs text-accent">{t('upload.checksLabel')} </span>
+                {t('profiles', { returnObjects: true })[p].checks}
               </span>
             </label>
           )
@@ -93,7 +93,7 @@ function ProfilePicker({ value, onChange }: { value: Profile; onChange: (p: Prof
 }
 
 function DropZone({ files, onFiles }: { files: File[]; onFiles: (f: File[]) => void }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const inputId = useId()
   const [hover, setHover] = useState(false)
   const accept = (list: FileList | null) =>
@@ -122,16 +122,16 @@ function DropZone({ files, onFiles }: { files: File[]; onFiles: (f: File[]) => v
       <input id={inputId} type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => accept(e.target.files)} />
       {files.length === 0 ? (
         <p className="text-paper/75">
-          {t.upload.drop(MAX_FILES)}{' '}
+          {t('upload.drop', { max: MAX_FILES })}{' '}
           <label htmlFor={inputId} className="cursor-pointer text-accent underline underline-offset-4 hover:text-paper">
-            {t.upload.choose}
+            {t('upload.choose')}
           </label>
         </p>
       ) : (
         <p>
-          <span className="font-mono text-accent">{t.upload.ready(files.length)}</span>{' '}
+          <span className="font-mono text-accent">{t('upload.ready', { count: files.length })}</span>{' '}
           <button type="button" onClick={() => onFiles([])} className="ml-2 text-mist underline underline-offset-4 hover:text-paper">
-            {t.upload.clear}
+            {t('upload.clear')}
           </button>
         </p>
       )}
@@ -140,7 +140,7 @@ function DropZone({ files, onFiles }: { files: File[]; onFiles: (f: File[]) => v
 }
 
 function RecentBatches() {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const { data: batches, isLoading } = useQuery({
     queryKey: ['batches'],
     queryFn: api.batches,
@@ -150,31 +150,31 @@ function RecentBatches() {
   return (
     <aside aria-labelledby="recent-heading">
       <h2 id="recent-heading" className="font-mono text-xs font-normal text-mist">
-        {t.upload.recent}
+        {t('upload.recent')}
       </h2>
-      {isLoading && <p className="mt-3 text-mist">{t.common.loading}</p>}
-      {batches?.length === 0 && <p className="mt-3 text-sm text-mist">{t.upload.none}</p>}
+      {isLoading && <p className="mt-3 text-mist">{t('common.loading')}</p>}
+      {batches?.length === 0 && <p className="mt-3 text-sm text-mist">{t('upload.none')}</p>}
       <ul className="mt-3 border-t border-rule">
         {batches?.map((b) => (
           <li key={b.id} className="group border-b border-rule py-4 transition-colors hover:bg-coal/60">
             <div className="flex items-baseline justify-between gap-2">
               <span className="truncate">{b.name}</span>
-              <span className="shrink-0 font-mono text-xs text-mist">{t.profiles[b.profile].name}</span>
+              <span className="shrink-0 font-mono text-xs text-mist">{t('profiles', { returnObjects: true })[b.profile].name}</span>
             </div>
             <p className="mt-1 font-mono text-xs text-mist">
               {b.status === 'done'
-                ? t.upload.flaggedOf(b.flagged, b.total, b.reviewed)
+                ? t('upload.flaggedOf', { flagged: b.flagged, total: b.total, reviewed: b.reviewed })
                 : b.status === 'failed'
-                  ? t.upload.failed
-                  : t.upload.scanning(b.processed, b.total)}
+                  ? t('upload.failed')
+                  : t('upload.scanning', { done: b.processed, total: b.total })}
             </p>
             <div className="mt-2 flex gap-4 text-sm">
               <Link to={`/app/batches/${b.id}/scan`} className="text-accent hover:underline">
-                {t.upload.scanView}
+                {t('upload.scanView')}
               </Link>
               {b.status === 'done' && (
                 <Link to={`/app/batches/${b.id}/review`} className="text-accent hover:underline">
-                  {t.upload.reviewQueue}
+                  {t('upload.reviewQueue')}
                 </Link>
               )}
             </div>

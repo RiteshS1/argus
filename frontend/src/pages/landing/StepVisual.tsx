@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
 import { Lens } from '../../components/scan/Lens'
 import { Viewfinder } from '../../components/ui/Viewfinder'
-import { useI18n } from '../../i18n'
 
 // Real photos from the hero (public/specimens), so the story uses one cast.
 const DEMO = '/specimens/crack.jpg'
@@ -25,8 +25,7 @@ const fade = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, ex
 
 /** The right-hand stage of "How it works": one small animated scene per step. */
 export function StepVisual({ step }: { step: number }) {
-  const { t } = useI18n()
-  const v = t.how.visual
+  const { t } = useTranslation()
   return (
     <figure className="relative">
       <Viewfinder className="mx-auto w-full max-w-[32rem]">
@@ -34,15 +33,15 @@ export function StepVisual({ step }: { step: number }) {
           <AnimatePresence mode="wait">
             <motion.div key={step} {...fade} className="absolute inset-0">
               {step === 0 && <Batch />}
-              {step === 1 && <Checks labels={v.checks} />}
-              {step === 2 && <Score label={v.score} threshold={v.threshold} flagged={v.flagged} />}
-              {step === 3 && <Decide confirm={v.confirm} falseAlert={v.falseAlert} flagged={v.flagged} />}
-              {step === 4 && <Loop labels={v.loop} />}
+              {step === 1 && <Checks labels={t('how.visual.checks', { returnObjects: true })} />}
+              {step === 2 && <Score label={t('how.visual.score')} threshold={t('how.visual.threshold')} flagged={t('how.visual.flagged')} />}
+              {step === 3 && <Decide confirm={t('how.visual.confirm')} falseAlert={t('how.visual.falseAlert')} flagged={t('how.visual.flagged')} />}
+              {step === 4 && <Loop labels={t('how.visual.loop', { returnObjects: true })} />}
             </motion.div>
           </AnimatePresence>
         </div>
       </Viewfinder>
-      <figcaption className="mt-4 text-center font-mono text-xs text-mist">{t.common.illustration}</figcaption>
+      <figcaption className="mt-4 text-center font-mono text-xs text-mist">{t('common.illustration')}</figcaption>
     </figure>
   )
 }

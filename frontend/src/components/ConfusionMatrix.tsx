@@ -1,4 +1,5 @@
-import { useI18n } from '../i18n'
+import { useTranslation } from 'react-i18next'
+
 import type { Confusion } from '../lib/metrics'
 
 /**
@@ -6,13 +7,12 @@ import type { Confusion } from '../lib/metrics'
  * columns = the truth. The two mistakes get their business names.
  */
 export function ConfusionMatrix({ c }: { c: Confusion }) {
-  const { t } = useI18n()
-  const m = t.metrics.matrix
+  const { t } = useTranslation()
   const cells = [
-    { text: m.tp, value: c.tp, tone: 'text-pass' },
-    { text: m.fp, value: c.fp, tone: 'text-audit' },
-    { text: m.fn, value: c.fn, tone: 'text-flag' },
-    { text: m.tn, value: c.tn, tone: 'text-tn' },
+    { text: t('metrics.matrix.tp', { returnObjects: true }), value: c.tp, tone: 'text-pass' },
+    { text: t('metrics.matrix.fp', { returnObjects: true }), value: c.fp, tone: 'text-audit' },
+    { text: t('metrics.matrix.fn', { returnObjects: true }), value: c.fn, tone: 'text-flag' },
+    { text: t('metrics.matrix.tn', { returnObjects: true }), value: c.tn, tone: 'text-tn' },
   ]
   return (
     <div className="grid grid-cols-2 gap-px border border-rule bg-rule">

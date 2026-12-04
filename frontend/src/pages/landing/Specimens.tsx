@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useAnimationFrame } from 'motion/react'
 import { useEffect, useRef, type CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useReducedMotion } from '../../hooks/useReducedMotion'
-import { useI18n } from '../../i18n'
 import { featureLabel, reasonLabel } from '../../lib/labels'
 import { sobel, toGray } from '../../lib/sobel'
 
@@ -87,7 +87,7 @@ const panelStyle = (index: number, count: number) =>
   }) as CSSProperties
 
 function Panel({ specimen: s, index, count }: { specimen: Specimen; index: number; count: number }) {
-  const { t } = useI18n()
+  const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
 
   // Compute the edge map once, when the photo has loaded.
@@ -142,11 +142,11 @@ function Panel({ specimen: s, index, count }: { specimen: Specimen; index: numbe
             ))}
           </svg>
 
-          <span className="absolute left-2 top-2 bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] text-mist">{t.hero.machine}</span>
+          <span className="absolute left-2 top-2 bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] text-mist">{t('hero.machine')}</span>
           <span
             className={`absolute right-2 top-2 px-2 py-0.5 font-mono text-xs ${s.flagged ? 'bg-accent text-ink' : 'border border-accent bg-ink/70 text-accent'}`}
           >
-            {s.flagged ? t.hero.flag : t.hero.pass} {s.score.toFixed(2)}
+            {s.flagged ? t('hero.flag') : t('hero.pass')} {s.score.toFixed(2)}
           </span>
         </div>
 
@@ -168,7 +168,7 @@ function Panel({ specimen: s, index, count }: { specimen: Specimen; index: numbe
           ),
         )}
         {s.reasons.length > 0 && <p className="text-paper">{s.reasons.map((r) => reasonLabel(t, r)).join(', ')}</p>}
-        <p className="font-sans text-xs text-mist/90">{t.hero.notes[s.id]}</p>
+        <p className="font-sans text-xs text-mist/90">{(t('hero.notes', { returnObjects: true }) as Record<string, string>)[s.id]}</p>
       </figcaption>
     </figure>
   )
