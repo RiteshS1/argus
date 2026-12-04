@@ -1,0 +1,19 @@
+# Files NOT uploaded to Google Cloud Build.
+# Without this file gcloud falls back to .gitignore, which excludes models/*
+# (and with it the committed crack weights and meta-models the image needs).
+# Mirrors .dockerignore.
+.gcloudignore
+.git
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+frontend/dist
+data/
+models/easyocr/
+models/face_landmarker.task
+.env
+.env.*
+CLAUDE.local.md
+.DS_Store
