@@ -56,7 +56,7 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 | P4 | Backend: DB models, upload/review API, job runner, SSE progress | ✅ |
 | P5 | LightGBM meta-model: SQL features, CV vs baseline, SHAP, retrain endpoint | ✅ |
 | P6 | Frontend: Upload, DNA Scan, Review queue, Metrics Lab | ✅ |
-| P7 | Ship: Dockerfile, compose (Postgres), CI, HF Space, README, INTERVIEW.md | 🟨 |
+| P7 | Ship: Dockerfile, compose (Postgres), CI, Cloud Run deploy, README, interview guide | ✅ |
 
 ### Phase checklists
 - **P0:** `.gitignore`/`.editorconfig` · CLAUDE.md · this plan · GitHub repo `RiteshS1/argus` (public) · backend scaffold (uv, FastAPI health route, pytest, ruff) · frontend scaffold (Vite React-TS, Tailwind, API proxy) · `docs/00-architecture.md` · quiz
@@ -79,12 +79,17 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 | MobileNetV3-small for cracks | Small (~6 MB) and fast on CPU, so it fits HF free tier inference |
 | In-process thread-pool runner | Enough for 100-image batches; Redis/Celery documented as a scale-up path |
 | Profile-gated pipeline | Only run relevant checks, which keeps CPU inference on HF Spaces fast |
-| One Docker image on HF Spaces | Free 16 GB RAM CPU tier fits torch + OCR; one URL to demo |
+| ~~One Docker image on HF Spaces~~ → **Google Cloud Run** | HF now requires PRO for Docker Spaces (402 on create). Cloud Run runs the same image: 4 GiB, scale-to-zero, max 1 instance, no CPU throttling |
 | YuNet/SFace face embeddings deferred | Only needed for the deferred Insights page (face clustering); v1 uses MediaPipe only |
 | LightGBM built-in TreeSHAP instead of `shap` package | `shap`'s extension crashed next to torch's OpenMP runtime; built-in gives identical exact values |
 | `OMP_NUM_THREADS=1` + torch imported first | Two OpenMP runtimes (torch + LightGBM) segfault on macOS; see docs/FILES.md, bug 1 |
 | Enum columns stored as strings | Raw SQL filters on values; SQLAlchemy's Enum stored names |
 | Per-profile quality thresholds | Portrait and concrete textures have very different natural sharpness |
+
+## Live deployment
+- URL: https://argus-576731027600.us-central1.run.app
+- GCP project `argus-516708`, region `us-central1`, service `argus`, images in Artifact Registry `argus`.
+- IAM change (approved by user): `roles/cloudbuild.builds.builder` granted to the default compute service account, so Cloud Build can read sources and push images.
 
 ## End-of-project cleanup (awaiting user approval; nothing deleted yet)
 - Unused Vite boilerplate: `frontend/src/App.tsx`, `App.css`, `src/assets/`, `public/icons.svg`, `frontend/README.md`

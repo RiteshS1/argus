@@ -1,5 +1,7 @@
 # Argus
 
+**🔗 Live demo: https://argus-576731027600.us-central1.run.app** (click *Try the demo*; the first visit after idle takes ~15 s to wake up)
+
 **Batch vision QA with a human in the loop.** Upload a batch of photos and a computer-vision pipeline scores each one. A LightGBM meta-model decides which need a human, reviewers confirm or reject the flags (plus a random audit sample), and every decision retrains the model. A metrics lab shows the trade-off between **false alerts** and **missed cases** and recommends the lowest-cost threshold.
 
 ## How it works
@@ -23,7 +25,7 @@ The seed set deliberately includes borderline degradations and 5% label noise, s
 - **CV / ML:** Python 3.12 · OpenCV · NumPy · MediaPipe · EasyOCR · PyTorch · scikit-learn · LightGBM · pandas
 - **Backend:** FastAPI · SQLModel · SQLite / PostgreSQL · Server-Sent Events · background worker
 - **Frontend:** React · TypeScript · Vite · Tailwind · React Query · React Three Fiber (3D DNA scan)
-- **Ops:** Docker (multi-stage) · docker-compose · GitHub Actions CI · Hugging Face Spaces
+- **Ops:** Docker (multi-stage) · docker-compose · GitHub Actions CI · Google Cloud Run (Cloud Build + Artifact Registry)
 
 ## Run locally
 ```bash
@@ -47,7 +49,7 @@ Re-create the models from scratch: `make_synthetic` → `train_crack` → `seed_
 ## Docs
 - [`docs/FILES.md`](docs/FILES.md): every file, the complex code explained, bugs we fixed
 - [`docs/INTERVIEW_GUIDE.md`](docs/INTERVIEW_GUIDE.md): pitch + basic → advanced Q&A
-- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): Docker, Hugging Face Spaces, configuration
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): Docker, Google Cloud Run, configuration
 - [`docs/00-architecture.md`](docs/00-architecture.md) · [`docs/PLAN.md`](docs/PLAN.md)
 
 ## Data credits

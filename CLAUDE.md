@@ -4,7 +4,7 @@ Argus is a batch image QA app. A Python computer-vision pipeline scores uploaded
 
 The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its **Phase tracker** before starting work.
 
-**Current status:** P0–P6 done and verified (tests + browser). P7 ready except the actual HF deploy, which waits for the user's `hf auth login`. Then: user reads docs → Q&A → approved cleanup.
+**Current status:** All phases done. Live on Google Cloud Run: https://argus-576731027600.us-central1.run.app. Next: user reads docs → Q&A → approved cleanup (list in docs/PLAN.md).
 
 ---
 
@@ -66,7 +66,8 @@ uv run python -m scripts.train_crack && uv run python -m scripts.seed_meta
 # Docker & deploy (run from repo root)
 docker build -t argus:local . && docker run --rm -p 7860:7860 argus:local
 docker compose up --build              # with PostgreSQL
-deploy/deploy_hf.sh <hf-username>      # needs `hf auth login` once
+deploy/deploy_cloudrun.sh argus-516708 # live deploy (gcloud auth login once)
+deploy/deploy_hf.sh <hf-username>      # only for HF PRO accounts
 ```
 *(Update this section whenever a phase adds a command.)*
 
