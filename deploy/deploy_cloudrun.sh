@@ -2,6 +2,8 @@
 # Deploy Argus to Google Cloud Run.
 #
 #   Usage:  deploy/deploy_cloudrun.sh <gcp-project-id> [region]
+#   Env:    CORS_ORIGINS  frontend origin(s) allowed to call the API, comma-separated
+#                         (default: the Vercel site, see docs/DEPLOYMENT.md)
 #   Needs:  gcloud CLI, `gcloud auth login`, billing enabled, and the Run,
 #           Cloud Build and Artifact Registry APIs enabled (see docs/DEPLOYMENT.md).
 #
@@ -13,6 +15,7 @@ set -euo pipefail
 PROJECT="${1:?usage: deploy/deploy_cloudrun.sh <gcp-project-id> [region]}"
 REGION="${2:-us-central1}"
 REPO="argus"
+CORS_ORIGINS="${CORS_ORIGINS:-https://argus-ai.vercel.app}"
 IMAGE="${REGION}-docker.pkg.dev/${PROJECT}/${REPO}/argus:$(git rev-parse --short HEAD)"
 
 cd "$(git rev-parse --show-toplevel)"
@@ -26,9 +29,10 @@ gcloud artifacts repositories describe "$REPO" --location "$REGION" --project "$
   || gcloud artifacts repositories create "$REPO" --repository-format docker \
        --location "$REGION" --project "$PROJECT" --description "Argus images"
 
-# Build remotely. A bigger machine and a 40-min timeout: torch + EasyOCR are heavy.
-gcloud builds submit --project "$PROJECT" --tag "$IMAGE" \
-  --machine-type e2-highcpu-8 --timeout 40m .
+# Build remotely on the default machine (e2-standard-2): it's the only one
+# covered by Cloud Build's 2,500 free build-minutes a month. It's slower than
+# a bigger machine (torch + EasyOCR are heavy), hence the 60-min timeout.
+gcloud builds submit --project "$PROJECT" --tag "$IMAGE" --timeout 60m .
 
 # Why each flag:
 #   --memory 4Gi --cpu 2     PyTorch + EasyOCR + MediaPipe need ~2-3 GB
@@ -37,8 +41,11 @@ gcloud builds submit --project "$PROJECT" --tag "$IMAGE" \
 #   --no-cpu-throttling      keep CPU between requests: the batch runner is a
 #                            background thread that would otherwise freeze
 #   --port 7860              the port our container listens on
+#   ARGUS_CORS_ORIGINS       lets the Vercel-hosted frontend call this API
+#                            (^@^ makes @ the separator, so commas stay in the value)
 gcloud run deploy argus --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
   --port 7860 --memory 4Gi --cpu 2 --min-instances 0 --max-instances 1 \
-  --no-cpu-throttling --timeout 3600 --allow-unauthenticated
+  --no-cpu-throttling --timeout 3600 --allow-unauthenticated \
+  --update-env-vars "^@^ARGUS_CORS_ORIGINS=${CORS_ORIGINS}"
 
 gcloud run services describe argus --project "$PROJECT" --region "$REGION" --format 'value(status.url)'
