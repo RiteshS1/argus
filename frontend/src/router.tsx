@@ -1,29 +1,46 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 
-import { StudioShell } from './components/studio/StudioShell'
-import { LandingPage } from './pages/landing/LandingPage'
 import { LegacyRedirect } from './pages/LegacyRedirect'
-import { MetricsPage } from './pages/MetricsPage'
-import { PipelinePage } from './pages/PipelinePage'
-import { ReviewPage } from './pages/ReviewPage'
-import { ScanPage } from './pages/ScanPage'
-import { UploadPage } from './pages/UploadPage'
 
 /**
  * "/" is the story; "/app/…" is the studio. Each studio route names the
  * field notes its sidebar should show (`handle.notes`, read in StudioShell).
+ *
+ * Every page is code-split with React Router's `lazy`: a visitor reading the
+ * landing page never downloads the studio's charts and review queue, and vice
+ * versa. The router fetches a page's chunk before rendering it.
  */
 export const router = createBrowserRouter([
-  { path: '/', element: <LandingPage /> },
+  { path: '/', lazy: async () => ({ Component: (await import('./pages/landing/LandingPage')).LandingPage }) },
   {
     path: '/app',
-    element: <StudioShell />,
+    lazy: async () => ({ Component: (await import('./components/studio/StudioShell')).StudioShell }),
     children: [
-      { index: true, element: <UploadPage />, handle: { notes: 'upload' } },
-      { path: 'batches/:batchId/scan', element: <ScanPage />, handle: { notes: 'scan' } },
-      { path: 'batches/:batchId/review', element: <ReviewPage />, handle: { notes: 'review' } },
-      { path: 'pipeline', element: <PipelinePage />, handle: { notes: 'pipeline' } },
-      { path: 'metrics/:profile', element: <MetricsPage />, handle: { notes: 'metrics' } },
+      {
+        index: true,
+        handle: { notes: 'upload' },
+        lazy: async () => ({ Component: (await import('./pages/UploadPage')).UploadPage }),
+      },
+      {
+        path: 'batches/:batchId/scan',
+        handle: { notes: 'scan' },
+        lazy: async () => ({ Component: (await import('./pages/ScanPage')).ScanPage }),
+      },
+      {
+        path: 'batches/:batchId/review',
+        handle: { notes: 'review' },
+        lazy: async () => ({ Component: (await import('./pages/ReviewPage')).ReviewPage }),
+      },
+      {
+        path: 'pipeline',
+        handle: { notes: 'pipeline' },
+        lazy: async () => ({ Component: (await import('./pages/PipelinePage')).PipelinePage }),
+      },
+      {
+        path: 'metrics/:profile',
+        handle: { notes: 'metrics' },
+        lazy: async () => ({ Component: (await import('./pages/MetricsPage')).MetricsPage }),
+      },
     ],
   },
   { path: '/batches/:batchId/scan', element: <LegacyRedirect to={(p) => `/app/batches/${p.batchId}/scan`} /> },
