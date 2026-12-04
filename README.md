@@ -24,7 +24,7 @@ The seed set deliberately includes borderline degradations and 5% label noise, s
 ## Stack
 - **CV / ML:** Python 3.12 · OpenCV · NumPy · MediaPipe · EasyOCR · PyTorch · scikit-learn · LightGBM · pandas
 - **Backend:** FastAPI · SQLModel · SQLite / PostgreSQL · Server-Sent Events · background worker
-- **Frontend:** React · TypeScript · Vite · Tailwind · React Query · React Three Fiber (3D DNA scan)
+- **Frontend:** React · TypeScript · Vite · Tailwind · React Query · React Three Fiber (100-eye hero) · Motion · GSAP · Lenis · English/日本語
 - **Ops:** Docker (multi-stage) · docker-compose · GitHub Actions CI · Google Cloud Run (Cloud Build + Artifact Registry)
 
 ## Run locally

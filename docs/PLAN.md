@@ -9,7 +9,7 @@ Build a portfolio-grade **AI engineering** project that shows computer vision, c
 1. **Batch upload** (10–100 images) with a **profile**:
    - `portrait`: event/ID photos → quality + faces
    - `inspection`: surface/infrastructure photos → quality + OCR + crack model
-2. **Live 3D DNA scan:** each image is a base pair on a rotating helix, colored by its pipeline stage in real time (Server-Sent Events).
+2. **Live computer-vision lens scan:** a lens glides over the photo being checked while each photo's eye opens and turns green or red, in real time (Server-Sent Events). The landing page hero is a 3D sphere of 100 eyes (Argus Panoptes).
 3. **Review queue:** flagged images plus a random **audit sample** of unflagged ones. Bounding boxes, Grad-CAM crack heatmaps, reason chips ("Blurry", "Eyes closed") and SHAP "why flagged" bars. Keyboard-first (`J/K` move, `C` confirm, `F` false alert, `M` missed, `O` ok).
 4. **Metrics Lab:** threshold slider and cost-ratio slider, live confusion matrix, PR curve, recommended threshold, model-version comparison, **Retrain** button.
 5. **Deployed** as one Docker image on Hugging Face Spaces.
@@ -71,6 +71,9 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 ## Decision log
 | Decision | Why |
 |---|---|
+| Redesign: custom i18n instead of i18next | Two languages, plain typed dictionaries; the compiler enforces complete translations |
+| Redesign: lens scan replaces DNA helix | User found the helix unclear; the lens reads as computer vision and needs no WebGL on the studio pages |
+| Redesign: Motion + Lenis + GSAP | Motion for component/hover/route animation, Lenis for smooth scroll, GSAP ScrollTrigger only for the pinned how-it-works section |
 | Python 3.12 via uv | System Python 3.15 is too new for torch/mediapipe wheels; uv makes the pin reproducible |
 | FastAPI + SQLModel | Typed, async, auto OpenAPI docs; SQLModel = SQLAlchemy + Pydantic in one model |
 | SQLite (dev/HF) + Postgres (compose) | Same SQLAlchemy code; SQLite needs zero setup on the ephemeral HF disk, while compose proves real SQL |
@@ -91,8 +94,13 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 - GCP project `argus-516708`, region `us-central1`, service `argus`, images in Artifact Registry `argus`.
 - IAM change (approved by user): `roles/cloudbuild.builds.builder` granted to the default compute service account, so Cloud Build can read sources and push images.
 
+## Frontend redesign (Dec 2026, after user feedback)
+Landing page at `/` (hero with 100-eye sphere, myth, how it works, concepts, FAQ, studio footer), studio at `/app` with a left sidebar of field notes, lens-based scan instead of the DNA helix, EN/日本語 with auto-detection, Motion + Lenis + GSAP ScrollTrigger. Palette: black, cream, amber, red-orange (graded after ltid-landing).
+
 ## End-of-project cleanup (awaiting user approval; nothing deleted yet)
 - Unused Vite boilerplate: `frontend/src/App.tsx`, `App.css`, `src/assets/`, `public/icons.svg`, `frontend/README.md`
+- Pre-redesign `frontend/src/components/Layout.tsx` (replaced by `StudioShell`)
+- Optional: Japanese font CSS is ~180 kB gzipped (many unicode-range blocks); could subset or load only when `lang=ja`
 - Unused dependency: `shap` (replaced by LightGBM's built-in TreeSHAP)
 - Empty Docker volume `argus_uploads` left by the first compose test (root-owned; replaced by `argus_appdata`). Stopped test containers `argus-verify` and the `argus` compose project.
 - `docs/` per-phase files 01–07 were consolidated into FILES.md / INTERVIEW_GUIDE.md / DEPLOYMENT.md (continuous-build mode)

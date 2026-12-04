@@ -19,7 +19,7 @@ Background thread:  for each image
    every step publishes an event ─────────────────►  backend/app/events.py        EventBus
 Browser EventSource ◄── GET /api/batches/{id}/events (SSE)
    scanReducer folds events into state ───────────►  frontend/src/lib/scan.ts
-   DNA helix renders state ───────────────────────►  frontend/src/components/three/DnaHelix.tsx
+   lens + contact sheet render state ─────────────►  frontend/src/pages/ScanPage.tsx, components/scan/Lens.tsx
 Reviewer opens queue ─► GET /api/batches/{id}/queue  ReviewPage.tsx
    PUT /api/images/{id}/review (decision) ────────►  backend/app/api/images.py    review_image()
 Metrics lab ─► POST /api/meta/{profile}/retrain ──►  MetaService.retrain() → meta/train.py
@@ -82,31 +82,45 @@ Metrics lab ─► POST /api/meta/{profile}/retrain ──►  MetaService.retra
 `test_health` (smoke) · `test_degrade` · `test_quality` · `test_faces_ocr` · `test_defects` · `test_meta` · `test_api` (end-to-end: upload → process → review → retrain on real models).
 
 ### Frontend: `frontend/src/`
+Two halves: `/` is the story (landing page), `/app/…` is the studio (the working tool).
+
 | File | Purpose |
 |---|---|
-| `main.tsx` | Fonts, CSS, React Query client, router |
-| `router.tsx` | URL → page mapping |
-| `index.css` | Design tokens (colours, fonts) and the scan-sweep animation |
+| `main.tsx` | Fonts, CSS, i18n provider, React Query client, router |
+| `router.tsx` | URL → page; studio routes declare their sidebar notes in `handle.notes`; old URLs redirect |
+| `index.css` | Design tokens (black, cream, amber, red-orange), button styles, film grain + scanlines |
+| `i18n/en.ts`, `i18n/ja.ts` | All copy. `Dict = typeof en`, so Japanese must have every key (compile error otherwise) |
+| `i18n/detect.ts` (+ test) | Pure: saved choice → browser languages → Tokyo time zone → English |
+| `i18n/I18nProvider.tsx`, `context.ts`, `index.ts` | Locale state, `<html lang>`, `useI18n()` |
 | `lib/api.ts` | Typed API client: the only place that calls `fetch` |
 | `lib/types.ts` | TypeScript mirrors of the API schemas and SSE events |
 | `lib/metrics.ts` (+ test) | Confusion matrix, precision/recall/F1, cost, best threshold, PR curve |
 | `lib/scan.ts` (+ test) | Pure reducer: SSE events → state of every image |
-| `lib/labels.ts` | Human-readable names (e.g. `blur_var` → "Sharpness") |
+| `lib/labels.ts` | Picks the translated name for features/stages/reasons, falls back to the raw key |
+| `lib/text.ts` (+ test) | Splits text into words (English) or phrases/characters (Japanese) for reveal animations |
+| `lib/gsap.ts` | Registers GSAP plugins once (ScrollTrigger, useGSAP) |
 | `hooks/useBatchEvents.ts` | Opens the EventSource and feeds the reducer |
+| `hooks/useSmoothScroll.ts` | Lenis smooth scroll on GSAP's ticker (landing only, off for reduced motion) |
+| `hooks/useInView.ts` | IntersectionObserver; pauses the 3D loop off-screen |
 | `hooks/useReducedMotion.ts` | Live `prefers-reduced-motion` value |
-| `components/Layout.tsx` | Header, nav, logo |
-| `components/three/DnaHelix.tsx` | The 3D helix (React Three Fiber) |
-| `components/ScanBeam.tsx` | Current image with sweeping scan line |
+| `components/three/EyeSphere.tsx` | Hero: 100 eyes in one InstancedMesh that follow the cursor and blink (lazy chunk) |
+| `components/scan/Lens.tsx` | The CV lens: dimmed photo + magnified circle + reticle, moved via CSS variables |
+| `components/studio/StudioShell.tsx` | Studio layout: left sidebar, top bar with language toggle, animated main board, mobile drawer |
+| `components/studio/FieldNotes.tsx` | Sidebar accordion of formulas/concepts for the current screen |
+| `components/ui/*` | `Eye` (state icon), `Tip`/`Term` (tooltips), `LangToggle`, `Wordmark`, `Viewfinder`, `Marquee` |
 | `components/ImageOverlay.tsx` | Image + SVG boxes + Grad-CAM overlay |
 | `components/ShapBars.tsx` | Diverging "why this score" bars |
 | `components/PRCurve.tsx` | Precision–recall curve in plain SVG |
 | `components/ConfusionMatrix.tsx` | 2×2 matrix with business names |
-| `pages/UploadPage.tsx` | Home: profile, dropzone, demo, recent batches |
-| `pages/ScanPage.tsx` / `LazyScanPage.tsx` | Live scan (lazy-loaded because three.js is big) |
+| `pages/landing/*` | `LandingPage` = Nav, Hero, Myth, HowItWorks (+ StepVisual), Concepts, Faq, Footer, ScrubText |
+| `pages/UploadPage.tsx` | Studio home: profile, dropzone, demo, recent batches |
+| `pages/ScanPage.tsx` | Live scan: lens, stage rail, contact sheet |
 | `pages/ReviewPage.tsx` | Keyboard-first review queue |
 | `pages/MetricsPage.tsx` | Threshold/cost sliders, metrics, model versions, retrain |
+| `pages/LegacyRedirect.tsx` | Sends pre-redesign URLs (`/batches/…`) to `/app/…` |
+| `public/demo/crack.jpg` | One inspection demo photo used by the landing-page illustrations |
 
-*Unused Vite template leftovers (`App.tsx`, `App.css`, `assets/`, `public/icons.svg`, `frontend/README.md`) are kept until the final cleanup, per your instruction.*
+*Unused leftovers (`App.tsx`, `App.css`, `assets/`, `public/icons.svg`, `frontend/README.md`, and the pre-redesign `components/Layout.tsx`) are kept until the final cleanup, per your instruction.*
 
 ---
 
@@ -157,8 +171,18 @@ The runner is a normal thread; SSE clients are asyncio coroutines. asyncio queue
 ### 2.12 The scan reducer (`frontend/src/lib/scan.ts`)
 `(state, event) → state` with no side effects. Replaying the same events always rebuilds the same picture. That's why a reconnect works (the server replays history and the hook resets on `batch_start`), and why it's unit-testable without a browser.
 
-### 2.13 DNA helix geometry (`DnaHelix.tsx`)
-Pair *i*: `x = (i − (n−1)/2)·spacing`, rotated `θ = i·twist` around the X axis. Rotating point (0, R, 0) by θ gives (R·cosθ, R·sinθ), so the backbone curves use phases 0 and π. The group scale is computed from `viewport.width` so 10 or 100 images fit the screen.
+### 2.13 The hundred-eye sphere (`EyeSphere.tsx`)
+- **Placement:** a golden-angle (Fibonacci) spiral spreads 100 points evenly on a sphere: `y = 1 − 2(i+½)/n`, angle `i·π(3−√5)`.
+- **One draw call:** all eyes are one `InstancedMesh`; each frame only 100 matrices change. The eyeball needs no texture: vertices are coloured by their `z` (front cap = pupil, ring = iris, rest = sclera).
+- **Gaze:** `look = normalize(normalize(cursor − eye) + outward normal)`, then `quaternion.setFromUnitVectors(+z, look)`. Mixing in the normal stops far-side eyes from staring through the sphere.
+- **Lids:** a blink is a squash of the eye's local Y scale; a rotating window of 9 "sleeping" eyes stays shut (the myth: never all asleep).
+- **Cost control:** refs hold per-frame state (no React re-renders), the scene is a lazy chunk, and `frameloop="never"` when the hero is off-screen.
+
+### 2.13b The lens (`components/scan/Lens.tsx`)
+A grey, dimmed photo plus a full-colour copy scaled ×1.8 with `transform-origin` at the lens centre (that point stays fixed while the rest grows), then clipped with `clip-path: circle(18% at var(--lx) var(--ly))`. The lens path is a Lissajous curve (two sines at different speeds). Motion's `useAnimationFrame` writes `--lx/--ly` straight onto the element, so 60 fps causes zero React renders.
+
+### 2.13c Internationalisation (`src/i18n`)
+No library: two typed dictionaries in a React context. `ja` is typed `Dict`, so a missing translation fails the build. Plurals are functions (`ready: (n) => …`), so each language orders words its own way. The starting language comes from the browser's language list (that is the visitor's OS/region setting), with the Tokyo time zone as a fallback hint; an explicit toggle choice is saved in localStorage. Backend reasons arrive in English and are mapped for display (`reasonLabel`).
 
 ### 2.14 Cost-optimal threshold (`frontend/src/lib/metrics.ts → bestThreshold`)
 `cost = false_alerts + missCost × missed`. Only thresholds equal to an observed score can change any outcome, so trying each one finds the exact optimum. Ties prefer the higher threshold (fewer flags).

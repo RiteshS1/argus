@@ -4,7 +4,7 @@ Argus is a batch image QA app. A Python computer-vision pipeline scores uploaded
 
 The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its **Phase tracker** before starting work.
 
-**Current status:** All phases done. Live on Google Cloud Run: https://argus-576731027600.us-central1.run.app. Next: user reads docs → Q&A → approved cleanup (list in docs/PLAN.md).
+**Current status:** All phases done + frontend redesign (landing at `/`, studio at `/app`, EN/日本語). Live on Google Cloud Run: https://argus-576731027600.us-central1.run.app. Next: user reviews redesign → redeploy → Q&A → approved cleanup (list in docs/PLAN.md).
 
 ---
 
@@ -75,7 +75,7 @@ deploy/deploy_hf.sh <hf-username>      # only for HF PRO accounts
 
 ```
 backend/   FastAPI app (app/), pipeline checks, meta-model, scripts/, tests/
-frontend/  Vite + React + TS + Tailwind + React Three Fiber
+frontend/  Vite + React + TS + Tailwind + R3F + Motion/GSAP/Lenis; copy lives in src/i18n (en.ts is the source)
 docs/      PLAN.md (plan + tracker), NN-*.md learning journal, INTERVIEW.md
 data/      datasets (gitignored, created by scripts)
 models/    model weights (gitignored except small shipped weights)

@@ -5,7 +5,7 @@ How to pitch the project, then likely questions from basic to advanced, with ans
 ---
 
 ## 1. The 60-second pitch
-> "Argus is a batch image QA tool with a human in the loop. You upload 10–100 photos, either portraits or inspection shots of concrete. A Python pipeline scores each one with classical CV for sharpness, exposure and noise, MediaPipe face landmarks for closed eyes and badly framed faces, EasyOCR to verify a capture timestamp, and a fine-tuned MobileNetV3 for cracks with Grad-CAM heatmaps. A LightGBM meta-model combines those features into one issue probability and flags images above a threshold. Reviewers confirm or reject flags, plus a random audit sample of unflagged images so we can measure what we miss. Their decisions retrain the model. A metrics lab shows the precision–recall trade-off and recommends the threshold with the lowest cost, given how expensive a missed case is versus a false alert. It's FastAPI and React with a live 3D scan view over Server-Sent Events, deployed as one Docker image on Hugging Face Spaces."
+> "Argus is a batch image QA tool with a human in the loop. You upload 10–100 photos, either portraits or inspection shots of concrete. A Python pipeline scores each one with classical CV for sharpness, exposure and noise, MediaPipe face landmarks for closed eyes and badly framed faces, EasyOCR to verify a capture timestamp, and a fine-tuned MobileNetV3 for cracks with Grad-CAM heatmaps. A LightGBM meta-model combines those features into one issue probability and flags images above a threshold. Reviewers confirm or reject flags, plus a random audit sample of unflagged images so we can measure what we miss. Their decisions retrain the model. A metrics lab shows the precision–recall trade-off and recommends the threshold with the lowest cost, given how expensive a missed case is versus a false alert. It's FastAPI and React with a live lens-scan view over Server-Sent Events and a bilingual (English/Japanese) interface, deployed as one Docker image on Google Cloud Run."
 
 **Numbers to quote:**
 - Crack classifier on 4,058 held-out images: precision 0.9985, recall 0.998. This dataset is known to be easy, so the interesting part is the system around it.
@@ -125,6 +125,17 @@ Stage 1 (Node) builds the React app; stage 2 (python-slim) gets only the static 
 Probability calibration; Alembic migrations; persistent storage on the Space; a real (non-synthetic) labelled set; inter-rater agreement; drift monitoring; face clustering with embeddings; batch inference; auth and multi-reviewer support.
 
 ---
+
+## 4b. Frontend questions (after the redesign)
+**How do you render 100 animated 3D eyes smoothly?** One `InstancedMesh` (one draw call), per-frame state in refs so React never re-renders, scratch vectors reused to avoid garbage collection, a lazy-loaded chunk, and the render loop paused when the hero is off-screen.
+
+**How does the lens magnify without a canvas?** Two copies of the image. The top copy is scaled with `transform-origin` at the lens centre and clipped to a circle with `clip-path`. Position is two CSS variables written every animation frame, outside React.
+
+**How does language detection work, and why no i18n library?** The order is: a saved choice, then `navigator.languages` (the visitor's OS/region setting), then the Tokyo time zone, then English. It's a pure, unit-tested function. With two languages, typed dictionaries in a context are enough. `ja: Dict` means a missing key is a compile error.
+
+**Why three animation libraries?** Each does one job. Motion handles component state (hover, accordions, route changes, layout animation of the language pill). Lenis does smooth scrolling. GSAP ScrollTrigger is used only where scroll position must drive a pinned sequence. Lenis runs on GSAP's ticker so they share one clock.
+
+**Accessibility?** Every animation checks `prefers-reduced-motion`: Lenis and pinning switch off and the 3D scene renders once. Tooltips open on focus as well as hover and are linked with `aria-describedby`. `<html lang>` follows the locale.
 
 ## 5. Questions to ask *them*
 - How do you currently decide the threshold between false alerts and missed cases, and who owns that decision?
