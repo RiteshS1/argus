@@ -1,0 +1,35 @@
+# Run Argus with PostgreSQL instead of SQLite:   docker compose up --build
+# Then open http://localhost:7860
+#
+# The same image as Hugging Face Spaces; only ARGUS_DATABASE_URL differs.
+# That's 12-factor config at work: no code changes between environments.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: argus
+      POSTGRES_PASSWORD: argus # local demo only; use a secret in real deployments
+      POSTGRES_DB: argus
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U argus"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "7860:7860"
+    environment:
+      ARGUS_DATABASE_URL: postgresql+psycopg://argus:argus@db:5432/argus
+    volumes:
+      - appdata:/app/data # uploads + SQLite fallback survive container restarts
+    depends_on:
+      db:
+        condition: service_healthy # wait until Postgres accepts connections
+
+volumes:
+  pgdata:
+  appdata:
