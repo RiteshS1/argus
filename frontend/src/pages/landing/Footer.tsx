@@ -1,6 +1,8 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import { StudioLink } from '../../components/ui/StudioLink'
+
 const REPO = 'https://github.com/RiteshS1/argus'
 const PORTFOLIO = 'https://riteshh.in/'
 
@@ -17,17 +19,17 @@ export function Footer() {
       <div className="mx-auto grid w-full max-w-[90rem] gap-12 px-4 pt-20 sm:px-8 lg:grid-cols-[2fr_1fr_1fr]">
         <div>
           <p className="max-w-xl text-balance font-display display-wide text-[clamp(1.8rem,3.6vw,3.2rem)] leading-[0.98]">{t('footer.cta')}</p>
-          <Link to="/app" className="btn-primary mt-8">
+          <StudioLink className="btn-primary mt-8">
             {t('common.openStudio')}
-          </Link>
+          </StudioLink>
         </div>
         <nav aria-label={t('footer.studio')}>
           <h2 className="font-mono text-xs font-normal text-mist">{t('footer.studio')}</h2>
           <ul className="mt-3 space-y-2 text-lg">
             <li>
-              <Link to="/app" className={link}>
+              <StudioLink className={link}>
                 {t('studio.nav.newBatch')}
-              </Link>
+              </StudioLink>
             </li>
             <li>
               <Link to="/app/metrics/portrait" className={link}>

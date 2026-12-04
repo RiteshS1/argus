@@ -450,6 +450,21 @@
     "notesToggle": "Notes",
     "closeNotes": "Close notes"
   },
+  "wake": {
+    "title": "Waking up the models",
+    "body": "Argus runs on a free Google Cloud instance that goes to sleep when nobody is using it. Your visit just woke it up: the server is starting and loading its computer-vision models into memory. This happens only on the first visit after a quiet spell; after that, everything is instant.",
+    "usually": "Usually takes about a minute",
+    "elapsed": "{{s}} s",
+    "loadingTitle": "Loading now",
+    "loading": [
+      "PyTorch crack detector (MobileNetV3)",
+      "EasyOCR text reader",
+      "MediaPipe face landmarks",
+      "LightGBM meta-models"
+    ],
+    "meanwhile": "While you wait, the notes on the left explain what each screen does.",
+    "slow": "This is taking longer than usual. Argus keeps retrying on its own; you can also refresh the page."
+  },
   "profiles": {
     "portrait": {
       "name": "Portraits",

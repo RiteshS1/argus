@@ -13,8 +13,14 @@ import type {
   Profile,
 } from './types'
 
-/** All backend routes live under this prefix (see backend `api_prefix`). */
-export const API_BASE = '/api'
+/**
+ * Where the backend lives. All routes sit under `/api` (see backend `api_prefix`).
+ *   - Docker / `npm run dev`: VITE_API_URL is unset → same origin, `/api`.
+ *   - Vercel: the frontend is a static site, the backend runs on Cloud Run,
+ *     so VITE_API_URL is the Cloud Run URL (set in the Vercel project, read
+ *     at build time). The backend allows that origin via CORS.
+ */
+export const API_BASE = `${import.meta.env.VITE_API_URL ?? ''}/api`
 
 export interface Health {
   status: 'ok'
@@ -73,6 +79,20 @@ export const api = {
   retrain: (p: Profile) => send<ModelVersion>('POST', `/meta/${p}/retrain`),
   setThreshold: (p: Profile, threshold: number) =>
     send<ModelVersion>('PUT', `/meta/${p}/threshold`, { threshold }),
+}
+
+let warming = false
+/**
+ * Start waking the backend before the studio opens (called when a visitor
+ * hovers or focuses an "Open studio" link). Fire-and-forget, at most once per
+ * page load, so a casual landing-page visit never wakes the server by itself.
+ */
+export function prewarm(): void {
+  if (warming) return
+  warming = true
+  fetch(`${API_BASE}/health`).catch(() => {
+    warming = false // let a later hover try again
+  })
 }
 
 /** URLs used directly by <img> tags and EventSource. */

@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router'
 
 import { LangToggle } from '../ui/LangToggle'
 import { Wordmark } from '../ui/Wordmark'
+import { BackendGate } from './BackendGate'
 import { FieldNotes, type NotesKey } from './FieldNotes'
 
 /** Routes declare which notes they want: `handle: { notes: 'scan' }` (see router.tsx). */
@@ -60,7 +61,9 @@ export function StudioShell() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8"
           >
-            <Outlet />
+            <BackendGate>
+              <Outlet />
+            </BackendGate>
           </motion.main>
         </AnimatePresence>
       </div>

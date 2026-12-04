@@ -1,8 +1,8 @@
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { Marquee } from '../../components/ui/Marquee'
+import { StudioLink } from '../../components/ui/StudioLink'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useLocale } from '../../i18n'
 import { splitForReveal } from '../../lib/text'
@@ -44,9 +44,9 @@ export function Hero() {
         <motion.div {...rise(0.6)} className="mt-10 grid gap-8 border-t border-rule pt-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <p className="max-w-2xl text-lg leading-relaxed text-paper/80">{t('hero.body')}</p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/app" className="btn-primary">
+            <StudioLink className="btn-primary">
               {t('hero.primary')}
-            </Link>
+            </StudioLink>
             <a href="#how" className="btn-ghost">
               {t('hero.secondary')}
             </a>

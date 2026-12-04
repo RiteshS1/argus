@@ -1,9 +1,9 @@
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { LangToggle } from '../../components/ui/LangToggle'
+import { StudioLink } from '../../components/ui/StudioLink'
 import { Wordmark } from '../../components/ui/Wordmark'
 
 /** Fixed top bar. Transparent over the hero; gains a black backdrop once you scroll. */
@@ -41,9 +41,9 @@ export function Nav() {
         </ul>
         <div className="flex items-center gap-3">
           <LangToggle />
-          <Link to="/app" className="btn-primary hidden !px-4 !py-1.5 text-sm sm:inline-flex">
+          <StudioLink className="btn-primary hidden !px-4 !py-1.5 text-sm sm:inline-flex">
             {t('common.openStudio')}
-          </Link>
+          </StudioLink>
         </div>
       </nav>
     </motion.header>

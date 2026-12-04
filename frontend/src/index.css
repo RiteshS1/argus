@@ -166,6 +166,23 @@
   }
 }
 
+/* Studio wake screen (BackendGate): an indeterminate bar, since boot time
+   isn't measurable from the browser, only waited for. */
+.wake-bar {
+  background-image: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: wake 1.6s ease-in-out infinite;
+}
+@keyframes wake {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+
 @keyframes blink-caret {
   50% {
     opacity: 0;
