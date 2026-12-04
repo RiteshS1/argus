@@ -25,7 +25,7 @@ from app.pipeline.analyze import analyze
 from app.pipeline.registry import CheckRegistry
 
 settings = get_settings()
-META_DIR = settings.models_dir / "meta"
+META_DIR = settings.meta_dir
 
 
 def seed_csv(profile: Profile):

@@ -1,20 +1,60 @@
 """FastAPI application entry point.
 
 `create_app()` is an *application factory*: it builds a fresh app on every
-call instead of relying on a global created at import time. Tests can then
-spin up isolated apps, and later phases have a single place to attach
-startup logic (model loading via the lifespan) and routers.
+call instead of relying on a global created at import time, so tests can
+spin up isolated apps.
+
+The **lifespan** runs once at startup (before the first request) and once at
+shutdown. Slow work happens there: connecting the DB, loading every ML model
+(~3 s), and starting the background runner, never per request.
 """
 
-from fastapi import APIRouter, FastAPI
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
-from app.config import get_settings
+from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.api import batches, images, meta
+from app.config import Settings, get_settings
+from app.db import init_db, make_engine
+from app.events import EventBus
+from app.meta.service import MetaService
+from app.pipeline.registry import CheckRegistry
+from app.runner import BatchRunner
 
 
-def create_app() -> FastAPI:
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings: Settings = app.state.settings
+    settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+
+    engine = make_engine(settings.db_url)
+    init_db(engine)
+    registry = CheckRegistry.load(settings)
+    meta_service = MetaService(engine, settings)
+    meta_service.bootstrap()
+    bus = EventBus()
+    runner = BatchRunner(engine, settings, registry, meta_service, bus)
+
+    app.state.engine, app.state.meta, app.state.bus, app.state.runner = (
+        engine,
+        meta_service,
+        bus,
+        runner,
+    )
+    yield  # ← the app serves requests while suspended here
+    runner.shutdown()
+    registry.close()
+    engine.dispose()
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
     """Build and configure the FastAPI application."""
-    settings = get_settings()
-    app = FastAPI(title=settings.app_name, version=settings.version)
+    settings = settings or get_settings()
+    app = FastAPI(title=settings.app_name, version=settings.version, lifespan=lifespan)
+    app.state.settings = settings
 
     api = APIRouter(prefix=settings.api_prefix)
 
@@ -23,8 +63,34 @@ def create_app() -> FastAPI:
         """Liveness probe used by Docker/HF Spaces and the frontend."""
         return {"status": "ok", "version": settings.version}
 
+    for module in (batches, images, meta):
+        api.include_router(module.router)
     app.include_router(api)
+
+    mount_frontend(app, settings)
     return app
+
+
+def mount_frontend(app: FastAPI, settings: Settings) -> None:
+    """Serve the built React app (production). Unknown paths return index.html,
+    so client-side routes like /review/3 survive a browser refresh (SPA fallback)."""
+    dist = settings.frontend_dir
+    if not (dist / "index.html").exists():
+        return  # dev mode: Vite serves the frontend instead
+
+    app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+    api_root = settings.api_prefix.strip("/")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        if path.split("/")[0] == api_root:
+            raise HTTPException(404, "Unknown API route")  # don't mask API typos with HTML
+        candidate = (dist / path).resolve()
+        # Serve real files (favicon etc.), but never anything outside dist/.
+        if candidate.is_file() and candidate.is_relative_to(dist.resolve()):
+            return FileResponse(candidate)
+        return FileResponse(dist / "index.html")
 
 
 # Module-level instance that `fastapi dev app/main.py` and uvicorn discover.
