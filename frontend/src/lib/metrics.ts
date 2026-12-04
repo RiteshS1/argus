@@ -99,3 +99,53 @@ export function prCurve(points: ScorePoint[]): CurvePoint[] {
     })
     .sort((a, b) => a.recall - b.recall || b.precision - a.precision)
 }
+
+export interface Bin {
+  from: number
+  to: number
+  fine: number // photos that were really fine (label 0)
+  issue: number // photos that really had a problem (label 1)
+}
+
+/**
+ * Score histogram split by the truth. If the model is good, fine photos
+ * pile up on the left (low scores) and problems on the right; the overlap
+ * in the middle is where every threshold has to make mistakes.
+ */
+export function histogram(points: ScorePoint[], bins = 20): Bin[] {
+  const out: Bin[] = Array.from({ length: bins }, (_, i) => ({ from: i / bins, to: (i + 1) / bins, fine: 0, issue: 0 }))
+  for (const p of points) {
+    const i = Math.min(bins - 1, Math.floor(p.score * bins)) // score 1.0 goes in the last bin
+    if (p.label === 1) out[i].issue++
+    else out[i].fine++
+  }
+  return out
+}
+
+/** Expected cost at evenly spaced thresholds 0, 1/steps, …, 1 (for the cost chart). */
+export function costCurve(points: ScorePoint[], missCost: number, steps = 100): { threshold: number; cost: number }[] {
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const threshold = i / steps
+    return { threshold, cost: cost(confusionAt(points, threshold), missCost) }
+  })
+}
+
+/**
+ * Split 100 squares between the four outcomes in proportion to their counts
+ * (largest-remainder rounding, so the parts always add up to exactly 100).
+ */
+export function per100(c: Confusion): Confusion {
+  const total = c.tp + c.fp + c.fn + c.tn
+  if (total === 0) return { tp: 0, fp: 0, fn: 0, tn: 0 }
+  const keys = ['tp', 'fp', 'fn', 'tn'] as const
+  const exact = keys.map((k) => (c[k] / total) * 100)
+  const floors = exact.map(Math.floor)
+  let left = 100 - floors.reduce((a, b) => a + b, 0)
+  // Hand the leftover squares to the largest fractional parts.
+  const order = exact.map((v, i) => [v - Math.floor(v), i] as const).sort((a, b) => b[0] - a[0])
+  for (const [, i] of order) {
+    if (left-- <= 0) break
+    floors[i]++
+  }
+  return { tp: floors[0], fp: floors[1], fn: floors[2], tn: floors[3] }
+}

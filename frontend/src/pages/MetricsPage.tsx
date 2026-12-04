@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
 import { NavLink, useParams } from 'react-router'
 
+import { CostCurve, PlainSummary, ScoreHistogram, UnitChart } from '../components/charts/MetricsCharts'
 import { ConfusionMatrix } from '../components/ConfusionMatrix'
 import { PRCurve } from '../components/PRCurve'
 import { Term } from '../components/ui/Tip'
@@ -94,8 +95,11 @@ export function MetricsPage() {
       {points.length === 0 ? (
         <p className="text-mist">{m.empty}</p>
       ) : (
-        <div className="grid gap-12 2xl:grid-cols-2">
-          <section className="space-y-7" aria-label="Threshold controls">
+        <>
+          <PlainSummary c={confusion} threshold={threshold} />
+
+          <div className="grid gap-12 2xl:grid-cols-[3fr_2fr]">
+            <section className="space-y-7" aria-label="Threshold controls">
             <Slider
               label={<Term tip={m.tips.threshold}>{m.thresholdLabel}</Term>}
               name={m.thresholdLabel}
@@ -139,18 +143,27 @@ export function MetricsPage() {
               <Stat label={<Term tip={m.tips.recall}>{m.recall}</Term>} value={pct(r.recall)} />
               <Stat label={<Term tip={m.tips.f1}>{m.f1}</Term>} value={pct(r.f1)} />
             </dl>
-            <ConfusionMatrix c={confusion} />
-          </section>
+            </section>
+            <UnitChart c={confusion} />
+          </div>
 
-          <section aria-label={m.curve} className="space-y-3">
-            <h2 className="font-mono text-xs font-normal text-mist">
-              <Term tip={m.tips.curve} side="bottom">
-                {m.curve}
-              </Term>
-            </h2>
-            <PRCurve curve={curve} current={{ precision: r.precision ?? 1, recall: r.recall ?? 0 }} />
-          </section>
-        </div>
+          <div className="grid gap-12 xl:grid-cols-2">
+            <ScoreHistogram points={points} threshold={threshold} />
+            <CostCurve points={points} missCost={missCost} threshold={threshold} />
+          </div>
+
+          <div className="grid gap-12 xl:grid-cols-2">
+            <ConfusionMatrix c={confusion} />
+            <section aria-label={m.curve} className="space-y-3">
+              <h2 className="font-display text-lg">
+                <Term tip={m.tips.curve} side="bottom">
+                  {m.curve}
+                </Term>
+              </h2>
+              <PRCurve curve={curve} current={{ precision: r.precision ?? 1, recall: r.recall ?? 0 }} />
+            </section>
+          </div>
+        </>
       )}
 
       <Versions versions={versions} onRetrain={() => retrain.mutate()} busy={retrain.isPending} error={retrain.error} />
@@ -201,6 +214,7 @@ function Versions({
                 <Term tip={<>{m.tips.auc} {m.tips.ap}</>}>{lgbm}</Term>
               </th>
               <th className="py-3 pr-4 font-normal">{base}</th>
+              <th className="py-3 pr-4 font-normal">{m.vsBaseline}</th>
               <th className="py-3 font-normal">{thr}</th>
             </tr>
           </thead>
@@ -218,6 +232,7 @@ function Versions({
                 <td className="py-3 pr-4 text-mist">
                   {v.metrics.baseline.roc_auc.toFixed(3)} / {v.metrics.baseline.avg_precision.toFixed(3)}
                 </td>
+                <BaselineDelta lgbm={v.metrics.lightgbm.roc_auc} base={v.metrics.baseline.roc_auc} />
                 <td className="py-3">{pct(v.threshold)}</td>
               </tr>
             ))}
@@ -226,6 +241,12 @@ function Versions({
       </div>
     </section>
   )
+}
+
+/** LightGBM AUC minus baseline AUC: green when the complex model earns its place. */
+function BaselineDelta({ lgbm, base }: { lgbm: number; base: number }) {
+  const d = lgbm - base
+  return <td className={`py-3 pr-4 ${d >= 0 ? 'text-pass' : 'text-flag'}`}>{(d >= 0 ? '+' : '') + d.toFixed(3)}</td>
 }
 
 function Slider(props: {
