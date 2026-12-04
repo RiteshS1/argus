@@ -15,7 +15,7 @@ set -euo pipefail
 PROJECT="${1:?usage: deploy/deploy_cloudrun.sh <gcp-project-id> [region]}"
 REGION="${2:-us-central1}"
 REPO="argus"
-CORS_ORIGINS="${CORS_ORIGINS:-https://argus-ai.vercel.app}"
+CORS_ORIGINS="${CORS_ORIGINS:-https://argus-ai-six.vercel.app}"
 IMAGE="${REGION}-docker.pkg.dev/${PROJECT}/${REPO}/argus:$(git rev-parse --short HEAD)"
 
 cd "$(git rev-parse --show-toplevel)"
