@@ -176,3 +176,5 @@ Without it, a reviewer only sees flagged images, so missed issues are invisible 
 4. **Enum names vs values.** SQLAlchemy's Enum stored `'PORTRAIT'`; raw SQL filtered `'portrait'` and silently matched nothing (retraining saw 0 human labels). Caught by the end-to-end test → `sa_type=String`.
 5. **Grad-CAM `.grad` was None.** Indexing the hooked tensor (`act[0]`) before reading `.grad` creates a new view without the retained gradient → read the grad from the original tensor.
 6. **Stale counts on the Scan page.** The batch query stopped polling when the SSE stream ended, before the audit sample was committed → poll until the *server* reports `done`.
+7. **`libEGL.so.1` missing in Docker and CI.** MediaPipe's native library links against EGL/GLES even for CPU inference; slim images and CI runners don't ship it. Found by running the container locally before deploying → `libegl1 libgles2` in the Dockerfile and CI.
+8. **Permission denied on `/app/data` with docker-compose.** A named volume mounted on a path that doesn't exist in the image is created root-owned, and the app runs as uid 1000 → create `/app/data` in the image as the app user.
