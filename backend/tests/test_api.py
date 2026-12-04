@@ -110,3 +110,15 @@ def test_cors_allows_only_configured_origins(tmp_path: Path) -> None:
 
     other = client.get("/api/health", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in other.headers
+
+
+def test_redirects_pages_to_hosted_frontend(tmp_path: Path) -> None:
+    """With the frontend on Vercel, the API host sends page visits there."""
+    site = "https://argus.example"
+    settings = Settings(data_dir=tmp_path, frontend_dir=tmp_path / "none", frontend_url=site)
+    client = TestClient(create_app(settings), follow_redirects=False)
+
+    page = client.get("/app/metrics/portrait")
+    assert page.status_code == 307
+    assert page.headers["location"] == f"{site}/app/metrics/portrait"
+    assert client.get("/api/nope").status_code == 404  # API typos stay errors

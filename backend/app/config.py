@@ -53,9 +53,13 @@ class Settings(BaseSettings):
 
     # ── Cross-origin access ──────────────────────────────────────────────
     # Comma-separated origins allowed to call the API from a browser, e.g.
-    # ARGUS_CORS_ORIGINS=https://argus-ai-six.vercel.app when the frontend is
+    # ARGUS_CORS_ORIGINS=https://argusproject.vercel.app when the frontend is
     # hosted separately (Vercel). Empty → same-origin only (Docker, dev proxy).
     cors_origins: str = ""
+    # Where the frontend lives when it's hosted separately. When set, non-API
+    # paths on this server redirect there, so there's one public site.
+    # Empty → this server serves the built React app itself (Docker, local).
+    frontend_url: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:

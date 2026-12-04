@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import batches, images, meta
@@ -84,7 +84,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 def mount_frontend(app: FastAPI, settings: Settings) -> None:
     """Serve the built React app (production). Unknown paths return index.html,
-    so client-side routes like /review/3 survive a browser refresh (SPA fallback)."""
+    so client-side routes like /review/3 survive a browser refresh (SPA fallback).
+    If the frontend is hosted elsewhere, send visitors there instead."""
+    if settings.frontend_url:
+        redirect_to_frontend(app, settings)
+        return
+
     dist = settings.frontend_dir
     if not (dist / "index.html").exists():
         return  # dev mode: Vite serves the frontend instead
@@ -102,6 +107,19 @@ def mount_frontend(app: FastAPI, settings: Settings) -> None:
         if candidate.is_file() and candidate.is_relative_to(dist.resolve()):
             return FileResponse(candidate)
         return FileResponse(dist / "index.html")
+
+
+def redirect_to_frontend(app: FastAPI, settings: Settings) -> None:
+    """Every non-API path goes to the same path on the hosted frontend (Vercel),
+    so the Cloud Run URLs never show a second, slow-to-wake copy of the site."""
+    base = settings.frontend_url.rstrip("/")
+    api_root = settings.api_prefix.strip("/")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def to_frontend(path: str) -> RedirectResponse:
+        if path.split("/")[0] == api_root:
+            raise HTTPException(404, "Unknown API route")
+        return RedirectResponse(f"{base}/{path}")  # 307: temporary, never cached for good
 
 
 # Module-level instance that `fastapi dev app/main.py` and uvicorn discover.
