@@ -50,13 +50,13 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 | # | Phase | Status |
 |---|---|---|
 | P0 | Scaffold: repo, CLAUDE.md, plan, GitHub remote, uv backend, Vite frontend, architecture doc | ✅ |
-| P1 | Data + model downloads; synthetic seed generator (graded severities + borderline cases) | ⬜ |
-| P2 | CV checks: quality, faces, OCR; `Check` protocol; profile registry; tests | ⬜ |
-| P3 | PyTorch crack classifier (MobileNetV3, MPS) + Grad-CAM; test-set report | ⬜ |
-| P4 | Backend: DB models, upload/review API, job runner, SSE progress | ⬜ |
-| P5 | LightGBM meta-model: SQL features, CV vs baseline, SHAP, retrain endpoint | ⬜ |
-| P6 | Frontend: Upload, DNA Scan, Review queue, Metrics Lab | ⬜ |
-| P7 | Ship: Dockerfile, compose (Postgres), CI, HF Space, README, INTERVIEW.md | ⬜ |
+| P1 | Data + model downloads; synthetic seed generator (graded severities + borderline cases) | ✅ |
+| P2 | CV checks: quality, faces, OCR; `Check` protocol; profile registry; tests | ✅ |
+| P3 | PyTorch crack classifier (MobileNetV3, MPS) + Grad-CAM; test-set report | ✅ |
+| P4 | Backend: DB models, upload/review API, job runner, SSE progress | ✅ |
+| P5 | LightGBM meta-model: SQL features, CV vs baseline, SHAP, retrain endpoint | ✅ |
+| P6 | Frontend: Upload, DNA Scan, Review queue, Metrics Lab | ✅ |
+| P7 | Ship: Dockerfile, compose (Postgres), CI, HF Space, README, INTERVIEW.md | 🟨 |
 
 ### Phase checklists
 - **P0:** `.gitignore`/`.editorconfig` · CLAUDE.md · this plan · GitHub repo `RiteshS1/argus` (public) · backend scaffold (uv, FastAPI health route, pytest, ruff) · frontend scaffold (Vite React-TS, Tailwind, API proxy) · `docs/00-architecture.md` · quiz
@@ -80,3 +80,13 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 | In-process thread-pool runner | Enough for 100-image batches; Redis/Celery documented as a scale-up path |
 | Profile-gated pipeline | Only run relevant checks, which keeps CPU inference on HF Spaces fast |
 | One Docker image on HF Spaces | Free 16 GB RAM CPU tier fits torch + OCR; one URL to demo |
+| YuNet/SFace face embeddings deferred | Only needed for the deferred Insights page (face clustering); v1 uses MediaPipe only |
+| LightGBM built-in TreeSHAP instead of `shap` package | `shap`'s extension crashed next to torch's OpenMP runtime; built-in gives identical exact values |
+| `OMP_NUM_THREADS=1` + torch imported first | Two OpenMP runtimes (torch + LightGBM) segfault on macOS; see docs/FILES.md, bug 1 |
+| Enum columns stored as strings | Raw SQL filters on values; SQLAlchemy's Enum stored names |
+| Per-profile quality thresholds | Portrait and concrete textures have very different natural sharpness |
+
+## End-of-project cleanup (awaiting user approval; nothing deleted yet)
+- Unused Vite boilerplate: `frontend/src/App.tsx`, `App.css`, `src/assets/`, `public/icons.svg`, `frontend/README.md`
+- Unused dependency: `shap` (replaced by LightGBM's built-in TreeSHAP)
+- `docs/` per-phase files 01–07 were consolidated into FILES.md / INTERVIEW_GUIDE.md / DEPLOYMENT.md (continuous-build mode)

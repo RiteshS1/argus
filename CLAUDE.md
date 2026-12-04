@@ -4,7 +4,7 @@ Argus is a batch image QA app. A Python computer-vision pipeline scores uploaded
 
 The full plan, phase checklist and decision log are in `docs/PLAN.md`. Read its **Phase tracker** before starting work.
 
-**Current status:** P0 done. Building P1→P7 in one continuous run (user's request, 2026-12-04).
+**Current status:** P0–P6 done and verified (tests + browser). P7 ready except the actual HF deploy, which waits for the user's `hf auth login`. Then: user reads docs → Q&A → approved cleanup.
 
 ---
 
@@ -58,6 +58,15 @@ npm install
 npm run dev                    # http://localhost:5173 (proxies /api to :8000)
 npm run test                   # vitest
 npm run build && npm run lint
+
+# Data & models (run from backend/, in order; only to rebuild from scratch)
+uv run python -m scripts.download_data && uv run python -m scripts.make_synthetic
+uv run python -m scripts.train_crack && uv run python -m scripts.seed_meta
+
+# Docker & deploy (run from repo root)
+docker build -t argus:local . && docker run --rm -p 7860:7860 argus:local
+docker compose up --build              # with PostgreSQL
+deploy/deploy_hf.sh <hf-username>      # needs `hf auth login` once
 ```
 *(Update this section whenever a phase adds a command.)*
 
@@ -76,6 +85,8 @@ models/    model weights (gitignored except small shipped weights)
 - Training uses Apple **MPS** (`torch.device("mps")`). Docker/HF Spaces use **CPU** wheels, so always choose the device through one helper.
 - LightGBM on macOS needs `libomp` (installed via brew).
 - HF Spaces has an ephemeral disk: SQLite and the demo data are re-seeded on boot.
+- **Never import LightGBM before torch / never remove the guard in `app/__init__.py`** (OpenMP segfault).
+- Enum DB columns use `sa_type=String`; raw SQL compares enum *values*.
 
 ## Keeping this file useful
 
