@@ -89,4 +89,5 @@ Status legend: ⬜ todo · 🟨 in progress · ✅ done
 ## End-of-project cleanup (awaiting user approval; nothing deleted yet)
 - Unused Vite boilerplate: `frontend/src/App.tsx`, `App.css`, `src/assets/`, `public/icons.svg`, `frontend/README.md`
 - Unused dependency: `shap` (replaced by LightGBM's built-in TreeSHAP)
+- Empty Docker volume `argus_uploads` left by the first compose test (root-owned; replaced by `argus_appdata`). Stopped test containers `argus-verify` and the `argus` compose project.
 - `docs/` per-phase files 01–07 were consolidated into FILES.md / INTERVIEW_GUIDE.md / DEPLOYMENT.md (continuous-build mode)
