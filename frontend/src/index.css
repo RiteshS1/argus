@@ -183,6 +183,65 @@
   }
 }
 
+/* Landing use-case cards (UseCaseCard): a scan line sweeps each drawing,
+   rollers turn, and the detection box appears on hover/focus (always on
+   touch screens, which have no hover). */
+.usecase-scan {
+  animation: usecase-scan 4.5s ease-in-out infinite;
+}
+@keyframes usecase-scan {
+  0%,
+  100% {
+    left: 0%;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  50% {
+    left: 100%;
+  }
+}
+.usecase-roll {
+  stroke-dasharray: 4 3;
+  animation: usecase-roll 1.2s linear infinite;
+}
+@keyframes usecase-roll {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.usecase-box {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.usecase:hover .usecase-box,
+.usecase:focus-visible .usecase-box {
+  opacity: 1;
+}
+@media (hover: none) {
+  .usecase-box {
+    opacity: 1;
+  }
+}
+
+/* Placeholder blocks while the studio waits for the backend. */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-coal) 0%, var(--color-smoke) 50%, var(--color-coal) 100%);
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: skeleton 1.6s ease-in-out infinite;
+}
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
 @keyframes blink-caret {
   50% {
     opacity: 0;

@@ -107,6 +107,8 @@ Two halves: `/` is the story (landing page), `/app/…` is the studio (the worki
 | `hooks/useReducedMotion.ts` | Live `prefers-reduced-motion` value |
 | `components/scan/Lens.tsx` | The CV lens: dimmed photo + magnified circle + reticle, moved via CSS variables |
 | `components/studio/BackendGate.tsx` | Holds studio screens until the sleeping backend answers; explains the cold start (2.13f) |
+| `pages/GuidePage.tsx` | Studio field guide: CV techniques, the decision model, real-life uses, the stack, honest limits. Works without the backend |
+| `pages/landing/UseCaseCard.tsx`, `UseCaseScenes.tsx` | Landing use cases: 3D tilt cards (Motion springs, translateZ layers) with line-art scenes and a detection box |
 | `components/ui/StudioLink.tsx` | "Open the studio" link that pre-warms the backend on hover/focus |
 | `components/studio/StudioShell.tsx` | Studio layout: left sidebar, top bar with language toggle, animated main board, mobile drawer |
 | `components/studio/FieldNotes.tsx` | Sidebar accordion of formulas/concepts for the current screen |
@@ -201,6 +203,12 @@ Largest-remainder rounding: floor every share, then hand the leftover squares to
 
 ### 2.13f Waking the free backend (`components/studio/BackendGate.tsx`, `lib/api.ts → prewarm`)
 The backend scales to zero, so its first request after idle takes about a minute. `BackendGate` wraps the studio's `<Outlet />`. It runs a React Query on `/api/health` with `retry: true` (every 2 s), and Cloud Run only answers once the lifespan has loaded every model, so one success means the studio is ready. `staleTime: Infinity` means it gates once per visit. The wake screen appears only after 700 ms, so a warm backend never flashes it, and it explains why the wait happens (free instance, models loading). `StudioLink` calls `prewarm()` on hover or focus: one fire-and-forget health request per page load, so the instance is already booting when the click lands, while an ordinary landing visit never wakes it. `API_BASE` reads `import.meta.env.VITE_API_URL`: empty in Docker and dev (same origin), the Cloud Run URL on Vercel.
+
+### 2.13g Wake screen and offline pages
+While `/api/health` is pending, `BackendGate` shows Argus "talking" in a speech bubble: lines in `wake.lines`, typed out character by character (instant with reduced motion), one every 8 s, ending on the last. Below it a shimmering skeleton shows the shape of the screen to come. Routes with `handle.offline: true` (guide, flowchart) skip the gate, so the bubble links to them, and the guide calls `prewarm()` on mount.
+
+### 2.13h 3D use-case cards (`UseCaseCard`)
+Pointer position across the card (−0.5…0.5) goes through `useTransform` to ±12° and through `useSpring`, which gives `rotateX/rotateY`. The parent sets `perspective`, the card `preserve-3d`, and the children sit at different `translateZ` (drawing 24px, text 36px, detection box 60px), so they separate as the card tilts. It's mouse only; touch and reduced motion stay flat. The box shows on hover/focus, or always on `(hover: none)` screens.
 
 ### 2.14 Cost-optimal threshold (`frontend/src/lib/metrics.ts → bestThreshold`)
 `cost = false_alerts + missCost × missed`. Only thresholds equal to an observed score can change any outcome, so trying each one finds the exact optimum. Ties prefer the higher threshold (fewer flags).

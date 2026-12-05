@@ -8,11 +8,16 @@ import { Wordmark } from '../ui/Wordmark'
 import { BackendGate } from './BackendGate'
 import { FieldNotes, type NotesKey } from './FieldNotes'
 
-/** Routes declare which notes they want: `handle: { notes: 'scan' }` (see router.tsx). */
-function useNotesKey(): NotesKey {
+interface RouteHandle {
+  notes?: NotesKey
+  offline?: boolean
+}
+
+/** Routes declare their notes and whether they need the backend (see router.tsx). */
+function useRouteHandle(): { notes: NotesKey; offline: boolean } {
   const matches = useMatches()
-  const handle = matches.at(-1)?.handle as { notes?: NotesKey } | undefined
-  return handle?.notes ?? 'upload'
+  const handle = matches.at(-1)?.handle as RouteHandle | undefined
+  return { notes: handle?.notes ?? 'upload', offline: handle?.offline ?? false }
 }
 
 /**
@@ -22,7 +27,7 @@ function useNotesKey(): NotesKey {
  */
 export function StudioShell() {
   const { t } = useTranslation()
-  const notes = useNotesKey()
+  const { notes, offline } = useRouteHandle()
   const location = useLocation()
   const [drawer, setDrawer] = useState(false)
 
@@ -61,9 +66,13 @@ export function StudioShell() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8"
           >
-            <BackendGate>
+            {offline ? (
               <Outlet />
-            </BackendGate>
+            ) : (
+              <BackendGate>
+                <Outlet />
+              </BackendGate>
+            )}
           </motion.main>
         </AnimatePresence>
       </div>
@@ -114,6 +123,9 @@ function StudioNav({ onNavigate }: { onNavigate?: () => void }) {
       </NavLink>
       <NavLink to="/app/metrics/portrait" className={item} onClick={onNavigate}>
         {t('studio.nav.metrics')}
+      </NavLink>
+      <NavLink to="/app/guide" className={item} onClick={onNavigate}>
+        {t('studio.nav.guide')}
       </NavLink>
     </nav>
   )

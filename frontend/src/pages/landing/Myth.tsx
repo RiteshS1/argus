@@ -1,8 +1,8 @@
-import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
-import { Eye } from '../../components/ui/Eye'
 import { ScrubText } from './ScrubText'
+import { UseCaseCard } from './UseCaseCard'
+import { SCENES } from './UseCaseScenes'
 
 /**
  * "What is Argus": the myth, what it gives the software, and where it's
@@ -44,34 +44,13 @@ export function Myth() {
 
       <div className="mx-auto max-w-[90rem] px-4 py-24 sm:px-8">
         <h3 className="font-display display-wide text-3xl">{t('myth.usesTitle')}</h3>
-        <ul className="mt-8 grid gap-px border border-rule bg-rule sm:grid-cols-2">
-          {t('myth.uses', { returnObjects: true }).map((use) => (
-            <UseCase key={use.name} name={use.name} body={use.body} />
+        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {t('myth.uses', { returnObjects: true }).map((use, i) => (
+            <UseCaseCard key={use.name} name={use.name} body={use.body} tag={use.tag} scene={SCENES[i % SCENES.length]} index={i} />
           ))}
         </ul>
       </div>
     </section>
-  )
-}
-
-/** One application. On hover its eye opens: the card "starts watching". */
-function UseCase({ name, body }: { name: string; body: string }) {
-  return (
-    <motion.li initial="rest" whileHover="hover" animate="rest" className="group bg-ink p-7 sm:p-9">
-      <div className="flex items-start justify-between gap-4">
-        <h4 className="font-display text-xl">{name}</h4>
-        <span className="shrink-0">
-          <Eye state="closed" size={30} className="group-hover:hidden" />
-          <Eye state="looking" size={30} className="hidden group-hover:block" />
-        </span>
-      </div>
-      <p className="mt-3 max-w-md text-paper/75">{body}</p>
-      <motion.span
-        variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-6 block h-0.5 origin-left bg-accent"
-      />
-    </motion.li>
   )
 }
 

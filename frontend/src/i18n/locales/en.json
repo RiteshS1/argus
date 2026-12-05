@@ -71,19 +71,33 @@
     "uses": [
       {
         "name": "Event and portrait photography",
-        "body": "Cull closed eyes, blur and cut-off faces from hundreds of shots before the client sees them."
+        "body": "Cull closed eyes, blur and cut-off faces from hundreds of shots before the client sees them.",
+        "tag": "eyes closed 0.91"
       },
       {
         "name": "ID and document photo intake",
-        "body": "Turn back unusable selfies and ID photos at upload, not days later."
+        "body": "Turn back unusable selfies and ID photos at upload, not days later.",
+        "tag": "blurry 0.88"
       },
       {
         "name": "Infrastructure inspection",
-        "body": "Find cracks in concrete, walls and bridges, with a heatmap of where the model looked."
+        "body": "Find cracks in concrete, walls and bridges, with a heatmap of where the model looked.",
+        "tag": "crack 0.98"
       },
       {
         "name": "Insurance and site evidence",
-        "body": "Make sure every photo is sharp, well lit and carries a readable capture timestamp."
+        "body": "Make sure every photo is sharp, well lit and carries a readable capture timestamp.",
+        "tag": "time read 0.94"
+      },
+      {
+        "name": "Factory surface inspection",
+        "body": "Spot scratched or cracked parts on the line, and let a person sign off on every flag.",
+        "tag": "defect 0.86"
+      },
+      {
+        "name": "Online shop product photos",
+        "body": "Catch dark, blurry or blown-out product shots before a listing goes live.",
+        "tag": "overexposed 0.83"
       }
     ]
   },
@@ -437,33 +451,208 @@
     "nav": {
       "newBatch": "New batch",
       "pipeline": "How it flows",
-      "metrics": "Metrics lab"
+      "metrics": "Metrics lab",
+      "guide": "Field guide"
     },
     "crumbs": {
       "upload": "new batch",
       "scan": "scan",
       "review": "review",
       "metrics": "metrics lab",
-      "pipeline": "pipeline"
+      "pipeline": "pipeline",
+      "guide": "field guide"
     },
     "notesTitle": "Field notes",
     "notesToggle": "Notes",
     "closeNotes": "Close notes"
   },
   "wake": {
-    "title": "Connecting to the models",
-    "body": "Argus's AI runs on Google Cloud's free tier, which puts the server to sleep when nobody is using it. It's waking up now and loading the computer-vision models, so connecting takes a little while. Please wait; the studio opens on its own once it's ready.",
+    "speaker": "Argus",
+    "lines": [
+      "Hi, I'm Argus. My server sleeps on Google Cloud's free tier when nobody's around, so I'm waking it up for you.",
+      "Google Cloud takes a moment to start a free server, and my models are big: about 1.5 GB of PyTorch, EasyOCR, MediaPipe and LightGBM to load.",
+      "Please hold on, just a few more seconds while I get the studio ready.",
+      "Almost there. The studio opens on its own the moment I'm ready."
+    ],
     "usually": "Usually ready within a minute",
     "elapsed": "{{s}} s",
-    "loadingTitle": "Loading now",
-    "loading": [
-      "PyTorch crack detector (MobileNetV3)",
-      "EasyOCR text reader",
-      "MediaPipe face landmarks",
-      "LightGBM meta-models"
+    "meanwhile": "While you wait, these pages work right away:",
+    "readGuide": "Read the field guide",
+    "seeFlow": "See how a photo flows",
+    "slow": "This is taking longer than usual. Free-tier servers can be slow to start; I'm still trying on my own, and you can also refresh the page."
+  },
+  "guide": {
+    "title": "Field guide",
+    "intro": "How Argus looks at a photo, how it decides, where that helps in real life, and how it's built. This page needs no backend, so read on while the models wake.",
+    "toc": [
+      "Computer vision",
+      "The decision",
+      "Real-life uses",
+      "How it's built",
+      "Honest limits"
     ],
-    "meanwhile": "While you wait, the notes on the left explain what each screen does.",
-    "slow": "Still waking up. Free-tier servers can be slow to start, and Argus keeps retrying on its own. You can also refresh the page."
+    "cvTitle": "Computer vision: turning pixels into measurements",
+    "cvBody": "To a computer, a photo is a grid of numbers: brightness from 0 to 255 for each pixel and colour. Computer vision turns that grid into facts a person can check. Argus runs a few focused checks, and each one produces a number with a plain meaning.",
+    "techLabel": "Built with",
+    "cv": [
+      {
+        "name": "Sharpness",
+        "tech": "OpenCV",
+        "formula": "blur = median over 4×4 tiles of Var(∇²I)",
+        "body": "The Laplacian (a second derivative) lights up wherever brightness changes fast, which is at edges. A sharp photo has strong, varied edges; a blurry one doesn't. Measuring per tile means one sharp corner can't hide a blurry subject."
+      },
+      {
+        "name": "Exposure and noise",
+        "tech": "NumPy",
+        "formula": "clipped = share of pixels ≤ 10 or ≥ 245",
+        "body": "Mean brightness catches dark and washed-out photos; clipping catches crushed blacks and blown highlights (over 40% is flagged). Noise is estimated with Immerkær's kernel, a difference of two Laplacians that cancels out real edges."
+      },
+      {
+        "name": "Faces and eyes",
+        "tech": "MediaPipe Face Landmarker",
+        "formula": "EAR = (|p2−p6| + |p3−p5|) / (2·|p1−p4|)",
+        "body": "478 3D points per face plus 52 expression scores. The eye aspect ratio falls toward 0 as an eye closes (below 0.15 counts as closed). A face with more than 5% of its points at the frame edge counts as cut off."
+      },
+      {
+        "name": "Text",
+        "tech": "EasyOCR (CRAFT + CRNN)",
+        "formula": "boxes → words → confidence",
+        "body": "One network finds text regions, another reads them. Argus looks for the timestamp that inspection cameras burn into each photo; evidence without a readable time is weak evidence."
+      },
+      {
+        "name": "Cracks",
+        "tech": "PyTorch MobileNetV3 + Grad-CAM",
+        "formula": "P(crack) = softmax(f(x))",
+        "body": "A small ImageNet network, fine-tuned on 3,000 crack and 3,000 clean concrete patches from a public dataset. Grad-CAM weighs the last layer's feature maps by their gradients, which gives the heatmap of where the model looked."
+      }
+    ],
+    "decisionTitle": "From measurements to a decision",
+    "decision": [
+      {
+        "name": "A meta-model combines the evidence",
+        "body": "Each photo ends up with about 17 measurements. A LightGBM model (gradient-boosted decision trees) turns them into one probability: is this a real problem? It learns combinations a fixed rule can't express, like dark but sharp being fine."
+      },
+      {
+        "name": "A threshold you can reason about",
+        "body": "Photos at or above the threshold are flagged. The metrics lab shows the trade-off: lower catches more problems but raises more false alerts. The suggested threshold minimises false alerts + k × misses, where k is how much worse a miss is."
+      },
+      {
+        "name": "People close the loop",
+        "body": "A reviewer confirms or rejects each flag, and checks a random 10% of passed photos so misses become visible. Every decision is a training label, and retraining produces a new model version you can compare against the last."
+      }
+    ],
+    "usesTitle": "Where this helps in real life",
+    "usesBody": "The pattern is the same everywhere: many photos, a few bad ones, and a person whose time is expensive. Argus does the first pass and the person makes the call.",
+    "whoLabel": "Who",
+    "checksLabel": "Checks",
+    "gainLabel": "What it saves",
+    "uses": [
+      {
+        "name": "Event and wedding photography",
+        "who": "Photographers culling 1,000+ shots",
+        "checks": "Closed eyes, blur, faces cut off by the frame",
+        "gain": "Hours of culling per event; clients never see the misses"
+      },
+      {
+        "name": "ID, passport and profile photos",
+        "who": "HR, visa and banking onboarding",
+        "checks": "Sharpness, lighting, eyes open, whole face in frame",
+        "gain": "Rejections at upload, not days later by a clerk"
+      },
+      {
+        "name": "Bridges, roads and buildings",
+        "who": "Inspectors with drones and phones",
+        "checks": "Cracks, with a heatmap of where",
+        "gain": "Inspectors start with the 5% of photos that matter"
+      },
+      {
+        "name": "Insurance claims and site evidence",
+        "who": "Adjusters, contractors, auditors",
+        "checks": "Readable timestamp, sharpness, exposure",
+        "gain": "Fewer claims sent back for better photos"
+      },
+      {
+        "name": "Factory surface inspection",
+        "who": "Quality teams on production lines",
+        "checks": "Scratches and cracks on parts",
+        "gain": "Consistent checks on every shift, with a human signing off"
+      },
+      {
+        "name": "Online shop product photos",
+        "who": "Marketplaces and sellers",
+        "checks": "Blur, dark or blown-out shots",
+        "gain": "Listings that look professional without manual review"
+      }
+    ],
+    "builtTitle": "How it's built",
+    "builtBody": "One repository, two deployables: a static React site on Vercel and a Python API in a Docker container on Google Cloud Run. The browser talks to the API over HTTPS and listens to live scan progress over Server-Sent Events.",
+    "layers": [
+      {
+        "name": "Interface",
+        "items": [
+          "React 19 + TypeScript",
+          "Vite",
+          "Tailwind CSS v4",
+          "React Query",
+          "Motion, GSAP, Lenis",
+          "i18next (EN / 日本語)"
+        ]
+      },
+      {
+        "name": "API",
+        "items": [
+          "FastAPI",
+          "Server-Sent Events",
+          "SQLModel + SQLite / PostgreSQL",
+          "Background batch runner",
+          "pytest"
+        ]
+      },
+      {
+        "name": "Vision",
+        "items": [
+          "OpenCV, NumPy",
+          "MediaPipe Face Landmarker",
+          "EasyOCR",
+          "PyTorch MobileNetV3",
+          "Grad-CAM"
+        ]
+      },
+      {
+        "name": "Learning",
+        "items": [
+          "LightGBM meta-model",
+          "scikit-learn baselines",
+          "Stratified cross-validation",
+          "Versioned models"
+        ]
+      },
+      {
+        "name": "Shipping",
+        "items": [
+          "Docker (multi-stage)",
+          "Google Cloud Run + Cloud Build",
+          "Vercel",
+          "GitHub Actions CI"
+        ]
+      }
+    ],
+    "flow": [
+      "Browser",
+      "Vercel (static site)",
+      "Cloud Run API",
+      "CV checks",
+      "LightGBM",
+      "Review queue",
+      "Retrain"
+    ],
+    "limitsTitle": "Honest limits",
+    "limits": [
+      "The first models were trained on synthetic damage (blur, darkness, crops added to clean photos), so real-world accuracy starts modest and improves with your reviews.",
+      "It runs on a free CPU instance: a cold start takes about a minute, and a batch of 10 photos takes a few seconds per photo.",
+      "Storage on Cloud Run is temporary: uploads and reviews reset when the server sleeps. A hosted database and bucket would fix that.",
+      "It flags problems for a person; it doesn't make final decisions on its own, and it shouldn't."
+    ]
   },
   "profiles": {
     "portrait": {
@@ -818,6 +1007,23 @@
         "name": "Baseline",
         "formula": "LightGBM vs logistic regression",
         "body": "If the simple model scores as well, the complex one has not earned its place. Both are reported for every version."
+      }
+    ],
+    "guide": [
+      {
+        "name": "Classical CV vs deep learning",
+        "formula": "rules where they work, networks where they don't",
+        "body": "Blur and exposure are physics: a formula measures them exactly and explains itself. Cracks have no simple formula, so a trained network learns them."
+      },
+      {
+        "name": "Transfer learning",
+        "formula": "ImageNet weights → crack head",
+        "body": "MobileNetV3 already knows edges and textures from a million photos. Fine-tuning only its last layers on 6,000 concrete patches is enough, and it runs on a CPU."
+      },
+      {
+        "name": "Why a human stays in the loop",
+        "formula": "labels = f(your decisions)",
+        "body": "The model is never certain. Your confirmations and rejections become training labels, so the next model learns your standards."
       }
     ]
   }

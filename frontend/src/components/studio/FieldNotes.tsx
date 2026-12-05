@@ -18,8 +18,8 @@ export function FieldNotes({ page }: { page: NotesKey }) {
   const current = open[page] ?? 0
 
   return (
-    <section aria-labelledby="t('notes', { returnObjects: true })[page]-heading">
-      <h2 id="t('notes', { returnObjects: true })[page]-heading" className="flex items-center gap-2 font-mono text-xs font-normal text-mist">
+    <section aria-labelledby={`notes-${page}-heading`}>
+      <h2 id={`notes-${page}-heading`} className="flex items-center gap-2 font-mono text-xs font-normal text-mist">
         <span className="size-1.5 bg-accent" aria-hidden="true" />
         {t('studio.notesTitle')}
       </h2>
